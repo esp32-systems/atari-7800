@@ -3,7 +3,7 @@
 #
 #       Name :      assembler.py
 #       Purpose :   A small 6502 assembler, for the tests' own programs
-#       Date :      27th December 2026
+#       Date :      28th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
