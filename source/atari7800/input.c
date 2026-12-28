@@ -50,6 +50,7 @@ void INPInitialise(void) { KBDSetKeyHandler(_KeyChanged); }
 
 bool INPStartFile(const char *name) {
     if (!CARInsert(name)) return false;
+    SETChangeConsole();
     MCHPower();
     return true;
 }

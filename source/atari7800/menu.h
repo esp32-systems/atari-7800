@@ -18,6 +18,7 @@ bool MENUpdate(void);                                                           
 void MENClose(void);
 void MENChooseCartridge(void);                                                       // Open it at their list
 void SETLoad(void);                                                                 // Before the command line's options
+void SETChangeConsole(void);                                                        // After a cartridge is put in
 bool SETSave(void);
 int SETGetVolume(void);
 void SETSetVolume(int percent);

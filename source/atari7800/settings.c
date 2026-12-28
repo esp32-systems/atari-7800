@@ -9,9 +9,10 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      The file is atari7800.cfg : a line for each, its name and value. A line that isn't known, or a value that
-//      can't be, is ignored. It is written when the menu closes, if something was changed. The command
-//      line's options are used after it is read. (From the BBC emulator's settings.c.)
+//      Each console has its own, in its own directory : atari7800.cfg and atari2600.cfg. There is a line for each, its name
+//      and value. A line that isn't known, or a value that can't be, is ignored. They are written when the menu closes, if
+//      something was changed. Only the file of the console last used names a cartridge, which is how it is known. The command
+//      line's options are used after they are read. (From the BBC emulator's settings.c.)
 //
 
 #include <stdio.h>
@@ -24,13 +25,14 @@
 #include "display_module.h"
 #include "storage_module.h"
 
-#ifdef RUNTIME
-#define DIRECTORY       "/"
-#define FILE_NAME       "/atari7800.cfg"
-#else
-#define DIRECTORY       "/7800"
-#define FILE_NAME       "/7800/atari7800.cfg"                                         // The rest of the card is for other things.
-#endif
+#define CONSOLES        (2)
+static const struct { char *directory,*file; } places[CONSOLES] = {
+    #ifdef RUNTIME
+    { "/","/atari7800.cfg" },{ "/","/atari2600.cfg" }
+    #else
+    { "/7800","/7800/atari7800.cfg" },{ "/2600","/2600/atari2600.cfg" }             // The rest of the card is for other things.
+    #endif
+};
 #define FILE_SIZE       (2048)                                                      // The most that is read
 #define USUAL_VOLUME    (70)
 
@@ -62,12 +64,26 @@ static const struct {
 
 #define SETTINGS        ((int)(sizeof(settings) / sizeof(settings[0])))
 
-/**
- * @brief      Read the settings, if there are any. The storage must have been started.
- */
-void SETLoad(void) {
+static int console = 0;                                                             // Whose are in use
+static struct {
+    int values[SETTINGS];
+    char cartridge[FS_MAXFILENAMESIZE+1];                                           // As its file says
+    bool isChanged;                                                                 // Its file needs writing.
+} kept[CONSOLES];
+
+static int _Console(void) { return (cartridge.system == SYSTEM_2600) ? 1 : 0; }
+
+static void _Keep(void) {
+    for (int i = 0;i < SETTINGS;i++) {
+        const int value = settings[i].get();
+        if (kept[console].values[i] != value) kept[console].isChanged = true;
+        kept[console].values[i] = value;
+    }
+}
+
+static void _Read(int n) {
     char data[FILE_SIZE+1];
-    int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_READ) : -1;
+    int32_t h = STGIsAvailable() ? FSOpenMode(places[n].file,FSMODE_READ) : -1;
     if (h < 0) return;
     int32_t size = FSRead(h,data,FILE_SIZE);
     FSClose(h);
@@ -77,10 +93,48 @@ void SETLoad(void) {
         if (value == NULL) continue;
         *value++ = '\0';
         const int number = atoi(value);
-        if (strcmp(line,"cartridge") == 0 && !CARInsert(value)) LOG("%s : %s",value,CARProblem());
+        if (strcmp(line,"cartridge") == 0) snprintf(kept[n].cartridge,sizeof(kept[n].cartridge),"%s",value);
         for (int i = 0;i < SETTINGS;i++)
-            if (strcmp(line,settings[i].name) == 0 && number >= settings[i].low && number <= settings[i].high) settings[i].set(number);
+            if (strcmp(line,settings[i].name) == 0 && number >= settings[i].low && number <= settings[i].high) kept[n].values[i] = number;
     }
+}
+
+static bool _Write(int n) {
+    char data[FILE_SIZE];
+    int size = 0;
+    for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,kept[n].values[i]);
+    if (kept[n].cartridge[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"cartridge %s\n",kept[n].cartridge);
+    if (size >= (int)sizeof(data)) return false;
+    if (STGIsAvailable()) FSCreateDirectory(places[n].directory);                   // A new card hasn't got it.
+    int32_t h = STGIsAvailable() ? FSOpenMode(places[n].file,FSMODE_WRITE | FSMODE_CREATE) : -1;
+    if (h < 0) return false;
+    const bool ok = FSWrite(h,data,size) == size;
+    kept[n].isChanged = false;
+    return FSClose(h) >= 0 && ok;
+}
+
+/**
+ * @brief      Read the settings, if there are any, and put in the last cartridge. The storage must have been started.
+ */
+void SETLoad(void) {
+    for (int n = 0;n < CONSOLES;n++) {
+        for (int i = 0;i < SETTINGS;i++) kept[n].values[i] = settings[i].get();
+        _Read(n);
+    }
+    console = (kept[0].cartridge[0] == '\0' && kept[1].cartridge[0] != '\0') ? 1 : 0;
+    const char *name = kept[console].cartridge;
+    if (name[0] != '\0' && !CARInsert(name)) LOG("%s : %s",name,CARProblem());
+    for (int i = 0;i < SETTINGS;i++) settings[i].set(kept[console].values[i]);
+}
+
+/**
+ * @brief      A cartridge has been put in. If it is for the other console, change to that one's settings, but for the volume.
+ */
+void SETChangeConsole(void) {
+    if (!cartridge.isIn || _Console() == console) return;
+    _Keep();
+    console = _Console();
+    for (int i = 0;i < SETTINGS;i++) if (settings[i].get != SETGetVolume) settings[i].set(kept[console].values[i]);
 }
 
 /**
@@ -89,14 +143,12 @@ void SETLoad(void) {
  * @return     false if they can't be.
  */
 bool SETSave(void) {
-    char data[FILE_SIZE];
-    int size = 0;
-    for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
-    if (CARWhere()[0] == '/') size += snprintf(data + size,sizeof(data) - size,"cartridge %s\n",CARWhere());
-    if (size >= (int)sizeof(data)) return false;
-    if (STGIsAvailable()) FSCreateDirectory(DIRECTORY);                             // A new card hasn't got it.
-    int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
-    if (h < 0) return false;
-    bool ok = FSWrite(h,data,size) == size;
-    return FSClose(h) >= 0 && ok;
+    if (cartridge.isIn) console = _Console();                                       // (-load and -start don't change over.)
+    _Keep();
+    const char *where = CARWhere();
+    snprintf(kept[console].cartridge,sizeof(kept[console].cartridge),"%s",(where[0] == '/') ? where : "");
+    const int other = 1 - console;
+    if (kept[other].cartridge[0] != '\0') { kept[other].cartridge[0] = '\0';kept[other].isChanged = true; }
+    const bool ok = _Write(console);
+    return (!kept[other].isChanged || _Write(other)) && ok;
 }

@@ -73,7 +73,7 @@ A 2600's joystick has one button, and any of them is it. "Keys" in the menu chan
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `atari7800.cfg`, which is in `/7800` on the board.
+Arrow keys move and change, and Return chooses. **Each console keeps its own settings**, but for the volume : `/7800/atari7800.cfg` and `/2600/atari2600.cfg` on the board. They change over when you start a game for the other one.
 
 - **Television** : NTSC is America's, 60 pictures a second. PAL is Europe's, 50. SECAM is France's, and a 2600 has only 8 colours on it. "Auto" counts the lines that a 2600 game makes, and looks in a 7800 game's header.
 - **Pixels** : sharp, as wide as a television's, or all the display.
