@@ -1,25 +1,41 @@
 # The hardware
 
-From nesdev.org's wiki, and the test cartridges that its people have made.
-
-| | NTSC | PAL | Dendy |
-| --- | --- | --- | --- |
-| The master clock | 21.477272MHz | 26.601712MHz | 26.601712MHz |
-| A cycle of the processor | 12 of it, 1.79MHz | 16, 1.66MHz | 15, 1.77MHz |
-| A dot of the picture | 4 | 5 | 5 |
-| Lines | 262 | 312 | 312 |
-| The interrupt is at line | 241 | 241 | 291 |
-| Cycles in a frame | 29780.5 | 33247.5 | 35464 |
-
-A line is 341 dots, 256 of them seen, and 240 lines are seen. On NTSC every other frame is a dot shorter, if there is a picture.
+## The 2600
 
 | | |
 | --- | --- |
-| `0000` | 2K of RAM, four times |
-| `2000` | The picture chip's eight registers, 1024 times |
-| `4000` | The sound's, the sprites' DMA (`4014`) and the pads (`4016`, `4017`) |
-| `4020` | The cartridge : `6000` is usually RAM, and `8000` its program |
+| Colour clock | 3.579545MHz, or 3.546894MHz for PAL and SECAM |
+| Processor | A 6507, a cycle to 3 clocks. It has 13 address lines and no interrupts |
+| A line | 228 clocks : 68 blank, and 160 of picture |
+| Lines | Whatever the program makes. Usually 262, or 312 |
+| `0000` | The TIA : picture, sound, and the ports' buttons and paddles |
+| `0080` | 128 bytes of RAM, at `0180` too, for the stack |
+| `0280` | The RIOT : the sticks, the switches, and a timer |
+| `1000` | 4K of cartridge. More is switched by the cartridge itself |
 
-The picture chip has memory of its own : 8K of patterns in the cartridge, 2K of name tables, 32 colours and 256 bytes of sprites. The cartridge decides where the name tables are.
+- WSYNC stops the processor until the line ends. Written in a line's last cycle, it does nothing for the next.
+- HMOVE moves things by adding clocks in the blank part. Written at other times it still does, by other amounts, and games use that.
+- **RESBL starts the ball at once, each time that it is written.** The players and missiles wait for their next time round. So a program can draw many balls in a line.
 
-The VS. System is in `source/components/nes/src/nes_arcade.c`.
+## The 7800
+
+| | |
+| --- | --- |
+| Clock | 7.159090MHz, or 7.093788MHz |
+| Processor | SALLY, a 6502C : 4 clocks to a cycle, 1.79MHz, or 6 while it uses the TIA or the RIOT |
+| A line | 454 clocks, 320 of picture. 263 lines, or 313 |
+| `0020` | MARIA's registers |
+| `0040` `0140` | Pieces of the RAM at `2000`, for page 0 and the stack |
+| `1800` | 4K of RAM, to `27FF` |
+| `2800` to `3FFF` | Nothing |
+| `4000` | The cartridge |
+
+MARIA reads a list of zones, each with a list of things to draw. It stops the processor while it does so.
+
+- An interrupt comes at the end of a zone's DMA, if the zone asks for it. **The last line fetches no zone.**
+- PAL's hues are NTSC's, one later : its hue 1 is NTSC's 14, and its 2 is NTSC's 1.
+- The TIA is there as well, for sound, and for the 2600's games.
+
+## Light guns
+
+A gun sees a patch of the picture, late. How late was found from what the games allow for : 60 clocks of 7.16MHz for the 7800's games, and 21 of 3.58MHz for the 2600's. It is in `_IsLit()` in `pro_machine.c` and `vcs_machine.c`.

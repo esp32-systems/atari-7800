@@ -7,7 +7,7 @@
 - The Supercharger's tape. Its games are files, and load at once. Its own ROM is replaced by a few bytes, so a file of that ROM shows nothing.
 - What keeps scores : the AtariVox, the SaveKey and the High Score Cartridge. The AtariVox's voice.
 - The Mindlink, the light pen, and the 2600's Track & Field pad as itself (it is a joystick).
-- The 7800's game that is in its European ROM starts only from that ROM.
+- The Asteroids that is built into some 7800s needs that console's own 16K ROM.
 
 ## What differs
 
@@ -17,6 +17,7 @@
 - **Its memory is empty when it is turned on.** A real one's isn't, and some games take their luck from it.
 - A 2600 starts with the usual bank of a cartridge. A real one starts with any of them.
 - A 7800's MARIA takes the right amount of time from the processor to within a cycle or so in a line. That was compared with MAME, and not with a real one.
-- If a `.a78` file's header says the wrong board, it doesn't run. A few old files are so.
+- A `.a78` file's header may say the wrong board. The usual mistakes are put right, but not every one.
+- The light gun hits within about 10 dots (of 320) of its cross.
 - Unofficial instructions of the processor that aren't steady on a real one (`$8B`, `$AB`) do what they most often do.
 - With the 7800's own ROM, an unsigned game is started again without it. A real one shows it as a 2600's, which is nothing.

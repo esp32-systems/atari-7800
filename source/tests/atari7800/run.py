@@ -387,7 +387,7 @@ def Files(work):
 def Control(work):
     import control
     with open(os.path.join(work,"p.a26"),"wb") as f: f.write(Cartridge(READ))
-    with open(os.path.join(work,"g.a26"),"wb") as f: f.write(Cartridge(Kernel("lda #$0e : sta $09"," : ".join([ "nop" ] * 18) + " : lda $0c : bmi dark : inc $80\ndark: nop") ))
+    with open(os.path.join(work,"g.a26"),"wb") as f: f.write(Cartridge(Kernel("lda #$0e : sta $09"," : ".join([ "nop" ] * 22) + " : lda $0c : bmi dark : inc $80\ndark: nop") ))
     with socket.socket() as s: s.bind(("127.0.0.1",0));port = str(s.getsockname()[1])
     p = subprocess.Popen([ PROGRAM,"-storage",work,"-headless","-control",port,*STICKS ],stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
     try:

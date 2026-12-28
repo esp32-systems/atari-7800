@@ -4,7 +4,7 @@
 
 ## The 7800's own ROM
 
-A 7800 has a small ROM. It looks at the cartridge, shows Atari's logo, and starts it as a 7800's or a 2600's. If it is there it is used, unless the menu says not. Without it a game starts at once. A 2600 has none.
+A 7800 has a small ROM. It looks at the cartridge, shows Atari's logo, and starts it as a 7800's or a 2600's. If it is there it is used, unless the menu says not. Without it a game starts at once. A 2600 has none. With one of the 16K ones and no cartridge, you can play its Asteroids.
 
 | | Size | SHA-256 |
 | --- | --- | --- |

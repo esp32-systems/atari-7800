@@ -1,5 +1,5 @@
 # Changes
 
-## 27th December 2026 : version 1.0
+## 28th December 2026 : not released yet
 
-- **The first version.** A NES, Famicom, PAL NES and Dendy : the processor and picture to the cycle and the dot, the sound with that of the cartridges that had their own, about 170 kinds of board, what games save, gamepads for four, the light gun, the arcade machine with one processor, a menu and a debugger.
+- **The first version.** An Atari 7800 and 2600, NTSC, PAL and SECAM : the 2600 to the colour clock with nearly every cartridge board, the 7800 with its DMA's time and its boards, POKEY, joysticks, paddles, keypads, driving controllers, light guns and trackballs, a menu and a debugger.

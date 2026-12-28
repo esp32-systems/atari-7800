@@ -2,21 +2,23 @@
 
 | Source | |
 | --- | --- |
-| nesdev.org's wiki | Everything about the machine, and each cartridge's board by its number. The voltages that the colours are worked out from, and the arcade machines' colours |
-| Test cartridges, by blargg, kevtris, Quietust, bisqwit, rainwarrior and others | What the chips do, to the cycle. They aren't here |
-| MAME 0.289, running | Pictures of each game, to compare with. Its source wasn't used |
-| The games themselves | What a few boards that nobody describes must do : mapper 189's second kind, and the arcade TKO Boxing's answers |
-| Yamaha's YM2413 application manual | The FM sound |
+| 7800.8bitdev.org, "7800 Software Guide" and "A78 Header Specification" | MARIA, its lists, the time that it takes, the boards, and what a header says |
+| What is generally known of the 2600, which Claude knew. No page was read for it | The TIA, the RIOT, and how each board switches |
+| SingleStepTests | What the 6502 does in each cycle. They aren't here |
+| MAME 0.289, running | Pictures and times to compare with. Its source wasn't used |
+| The games themselves | What to do about wrong headers, which board a file had, and the light gun |
+
+Stella and ProSystem are GPL, and no code is from them.
 
 ## Code from the owner's other projects
 
 | | |
 | --- | --- |
-| `gametank`, and before it `jupiter-ace` | Everything that isn't here |
-| `neo6502` | The debugger's screen |
-| `msx-turbor` | `ym2413` |
+| `nes` (233cc6b) | Everything that isn't below, and what the processor's core was made from |
+| `atari-8-bit` (9345bdb) | The POKEY |
+| `genesis` (42af221) | Parts of the framework |
 
-`cpu2a03`, `ppu2c02`, `apu2a03` and `nes` are new.
+`tia`, `riot`, `maria` and `atari` are new.
 
 ## Code by others
 

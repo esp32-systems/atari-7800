@@ -52,8 +52,8 @@ A 2600's joystick has one button, and any of them is it. "Keys" in the menu chan
 | --- | --- |
 | Paddles | The mouse, the arrow keys, or a gamepad's stick. There are two to a port, so a gamepad each is four players |
 | Driving controller | The mouse, or left and right |
-| Light gun | The mouse. A cross shows where it points, and any button is the trigger |
-| Trackball | The mouse |
+| Light gun | The mouse, the arrow keys, or a gamepad. A cross shows where it points, and any button is the trigger |
+| Trackball | The mouse, the arrow keys, or a gamepad |
 
 ## The console's switches
 

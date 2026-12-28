@@ -24,13 +24,13 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | `rm <file> ...` | delete files, or empty directories |
 | `mv <old> <new>` | rename a file |
 | `mkdir <dir>` | make a directory |
-| `roms [local dir]` | put the ROMs in /roms/nes (from build/roms/nes) |
+| `roms [local dir]` | put the ROMs in /roms/atari-7800 (from build/roms/atari-7800) |
 
 ## Disks, tapes and cartridges
 
 | Command | What it does |
 | --- | --- |
-| `cart [name \| -]` | what cartridge is in, and its mapper, or change it |
+| `cart [name \| -]` | what cartridge is in, and its board, or change it |
 | `start <file>` | put in a cartridge that is on the storage, and start it |
 | `try <local>` | copy a file from the PC to the storage, and start it |
 
@@ -38,7 +38,7 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 
 | Command | What it does |
 | --- | --- |
-| `reset [button]` | turn it off and on, or press its reset button |
+| `reset` | turn it off and on (the console's own Reset is: joy reset) |
 | `pause` | stop it |
 | `resume` | and let it go on |
 | `run <frames>` | run that many frames (in decimal), then pause |
@@ -46,8 +46,7 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | `speed [n]` | show or set the speed : 1-16 times, 0 flat out |
 | `bench [seconds]` | run flat out for a time (default 10) : its speed |
 | `cores [seconds] [speed]` | what each core is doing (default : 10 seconds, real speed) |
-| `region [ntsc \| pal \| dendy \| auto]` | show or set which machine it is (auto : as the cartridge says) |
-| `turbo [0 \| 1]` | the CPU faster than the real one |
+| `region [ntsc \| pal \| secam \| auto]` | show or set whose television it is for (auto : as the cartridge is) |
 | `sound` | what was played in the last 10ms |
 | `network` | its state, and its address |
 | `profile [core] [lines]` | where the board's time goes, by function or line, over 2 seconds |
@@ -56,8 +55,8 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 
 | Command | What it does |
 | --- | --- |
-| `peek [ppu \| oam] <address> [count]` | show memory, as the CPU sees it ; ppu : the picture chip's 16K, as it sees it ; oam : its 256 bytes of sprites |
-| `poke [ppu \| oam] <address> <byte> ...` | change memory |
+| `peek <address> [count]` | show memory, as the CPU sees it |
+| `poke <address> <byte> ...` | change memory |
 | `regs [reg=value ...]` | show the registers, or change them (A X Y S P PC) |
 | `load <local> [address] [go]` | put a program from the PC in memory, and start it there |
 
@@ -66,8 +65,12 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | Command | What it does |
 | --- | --- |
 | `key <keys> ...` | press keys, one after another. Those joined with + go together (ctrl+shift+a) ; scroll is the debugger's |
-| `gun <across> <down> [pull]` | point the light gun (0-255, 0-239), and pull its trigger |
-| `joy [player] <moves> ...` | move a joystick : a b select start up down left right, one after another. Those joined with + go together (left+fire), and left:20 holds it for 20 frames, left:0 until the next |
+| `port <left \| right> [what]` | show or set what is plugged in : joystick, paddles, keypad, driving, gun, trackball, nothing, auto |
+| `switches [bw] [left] [right] \| none` | show or set the switches : black and white (a 7800's pause), and a difficulty at A |
+| `keypad <left \| right> <keys \| ->` | press keys of a keypad (0-9 * #), for a moment |
+| `paddle <1-4> <percent>` | turn a paddle : 0 is all the way to the left |
+| `gun <across> <down> [pull]` | point the light gun (0-319, 0-239), and pull its trigger |
+| `joy [player] <moves> ...` | move a joystick : fire b select reset up down left right, one after another. Those joined with + go together (left+fire), and left:20 holds it for 20 frames, left:0 until the next |
 
 ## The picture
 
