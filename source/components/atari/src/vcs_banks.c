@@ -65,9 +65,19 @@ static void KEEPINRAM(_BankWrite)(uint32_t a,uint8_t d) {
     if (a < 0x1000 + ramSize) cartRAM[a & (ramSize - 1)] = d;
     if (a >= 0x1F00) _Hot(a);
 }
+
+/**
+ * @brief      A real one starts with any bank. start is the usual one, but if that doesn't say where to begin, the first that does, or else 0
+ */
+static int _FirstBank(int start) {
+    const int banks = cartridge.size / 0x1000;
+    if (start < banks && (cartridge.data[start * 0x1000 + 0xFFD] & 0x10)) return start;
+    for (int i = 0;i < banks;i++) if (cartridge.data[i * 0x1000 + 0xFFD] & 0x10) return i;
+    return 0;
+}
 static void _Banks(int first,int banks,int ram,int start) {
     hotFirst = first;hotBanks = banks;ramSize = ram;
-    _Bank(start);
+    _Bank(_FirstBank(start));
 }
 static void _F8(void) { _Banks(0xFF8,2,0,1); }
 static void _F8SC(void) { _Banks(0xFF8,2,128,1); }

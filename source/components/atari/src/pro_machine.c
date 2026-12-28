@@ -86,6 +86,7 @@ static int KEEPINRAM(_BuildLine)(uint32_t from) {
     bool isInterrupt;
     const int time = MARBuild(&isInterrupt);
     isShowing = true;
+    if (line == lines - DARK_LINES - 1) isInterrupt = false;                        // (No zone follows the last line : what is after the list isn't one.)
     if (isInterrupt) { c65.nmiAt = from + time;C65Refresh(); }
     return time;
 }
@@ -284,8 +285,7 @@ static void _Start(void) {
     lines = (MCHRegion() == REGION_NTSC) ? NTSC_LINES : PAL_LINES;
     firstRow = 1 + (lines - DARK_LINES - MCH_ROWS) / 2;
     for (int i = 0;i < 256;i++) { proRead[i] = marRead[i] = NULL;proWrite[i] = NULL; }
-    for (int i = 0;i < 16;i++) marRead[0x18 + i] = proRead[0x18 + i] = proWrite[0x18 + i] = ram + i * 256;
-    for (int i = 0;i < 8;i++) marRead[0x28 + i] = proRead[0x28 + i] = proWrite[0x28 + i] = ram + 0x800 + i * 256;
+    for (int i = 0;i < 16;i++) marRead[0x18 + i] = proRead[0x18 + i] = proWrite[0x18 + i] = ram + i * 256; // (Some say that it is at 0x2800 again. Robbo writes there, and stops if it is.)
     marRead[0] = ram + 0x800;marRead[1] = ram + 0x900;                              // (MARIA sees RAM there.)
     if (MCHGetStart()) _ReadROM(); else { free(rom);rom = NULL; }
     inptctrl = (rom != NULL) ? 0 : INPT_LOCK | INPT_MARIA | INPT_CART;

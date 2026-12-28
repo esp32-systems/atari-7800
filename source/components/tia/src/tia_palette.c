@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      A colour is a hue in its top 4 bits, and a brightness. The hues are steps round the colour carrier's circle : NTSC's go once round it
-//      nearly, from the burst (gold), and PAL's go both ways from there, one for the even ones and one for the odd. SECAM's TIA
+//      nearly, from the burst (gold). A PAL MARIA's are the same ones, one later. A PAL TIA's go both ways from there, one for the even ones and one for the odd. SECAM's TIA
 //      has only 8 colours, by the brightness. They are worked out here as a television does it. Every one
 //      showed them a little differently, and there was a control for it at the back of the console.
 //
@@ -28,7 +28,7 @@ static uint8_t _Byte(float v) { return (v < 0.0f) ? 0 : (v > 1.0f) ? 255 : (uint
 static float _Angle(int kind,int hue) {
     if (kind == TIA_PAL) return (hue < 2 || hue > 13) ? -1.0f : (hue & 1) ? 195.0f + (hue - 3) * 15.5f : 143.0f - (hue - 2) * 11.75f;
     static const int16_t ntsc[16] = { -1,167,132,116,103,70,33,358,338,324,304,269,241,219,177,143 }; // (The steps weren't all the same.)
-    return ntsc[hue];
+    return (kind != TIA_MARIAPAL || hue == 0) ? ntsc[hue] : ntsc[(hue == 1 || hue == 15) ? 14 : hue - 1];
 }
 
 void TIAMakePalette(int kind,uint8_t colours[256][3]) {

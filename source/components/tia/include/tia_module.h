@@ -108,5 +108,5 @@ void TISStep(void);
 extern int tisLevel;                                                                // Of the two, 0 to 1024
 
 //      The colours : 128 of each, as red, green and blue
-enum { TIA_NTSC,TIA_PAL,TIA_SECAM };
+enum { TIA_NTSC,TIA_PAL,TIA_SECAM,TIA_MARIAPAL };                                  // (Only in PAL has MARIA hues of its own.)
 void TIAMakePalette(int kind,uint8_t colours[256][3]);                              // By the number written. Bit 0 isn't used by a TIA, but is by MARIA

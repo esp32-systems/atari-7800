@@ -160,6 +160,7 @@ bool CARInsertData(const char *name,const uint8_t *data,int size) {
     if (size < 64) return _Fails("There is nothing in it");
     if (size > MOST_FILE) return _Fails("It is too big to be a cartridge");
     CARTRIDGE c = { .isIn = true,.region = REGION_NTSC };
+    if ((size & 0xFFF) == HEADER && data[1] != 'A' && _Is7800(data + HEADER,size - HEADER)) { data += HEADER;size -= HEADER; } // Its header is empty
     const bool isHeader = size > HEADER && memcmp(data + 1,"ATARI7800",9) == 0;
     const int extra = isHeader ? HEADER : 0;
     size -= extra;

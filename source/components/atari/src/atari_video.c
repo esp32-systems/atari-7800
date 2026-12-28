@@ -60,7 +60,7 @@ static void *_Allocate(int size) {
 void VIDMakeColours(void) {
     static int made = -1;
     uint8_t rgb[COLOURS][3];
-    const int kind = (MCHRegion() == REGION_SECAM && MCHSystem() == SYSTEM_2600) ? TIA_SECAM : (MCHRegion() == REGION_NTSC) ? TIA_NTSC : TIA_PAL;
+    const int kind = (MCHRegion() == REGION_SECAM && MCHSystem() == SYSTEM_2600) ? TIA_SECAM : (MCHRegion() == REGION_NTSC) ? TIA_NTSC : (MCHSystem() == SYSTEM_2600) ? TIA_PAL : TIA_MARIAPAL;
     if (kind == made) return;
     made = kind;
     VIDFlush();
