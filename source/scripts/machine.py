@@ -19,7 +19,7 @@ from control import *
 
 NAME = "the Atari"
 GREETING = "ATARI7800CONTROL"
-ROMS = "atari-7800"
+ROMS = "7800"
 HAS = "try sound network profile load joy"
 REGISTERS = [ "A","X","Y","S","P","PC" ]
 FLAGS = ("P","NV-BDIZC")
