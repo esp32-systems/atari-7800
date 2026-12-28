@@ -50,7 +50,7 @@ By a script, not by hand :
 | Trackball | Missile Command and Centipede, in their trackball versions |
 | Light gun | Crossbow, Barnyard Blaster and Shooting Arcade hit within about 10 dots (of 320) of the cross. Both Sentinels and Meltdown run with it |
 
-No real gamepad, mouse or keyboard has been tried.
+Its owner then tried it by hand on the board, and passed it.
 
 ## Sound
 

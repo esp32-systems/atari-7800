@@ -29,7 +29,7 @@ It needs a C compiler, CMake and SDL3. `build/atari7800 --help` lists the option
 
 A game is a `.a26`, `.a78` or `.bin` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put a 7800's in `/7800`, and a 2600's in `/2600`. The list starts where the last game was, or in `/7800`. For the other, go up with `../`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
-If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter goes to the next name that starts with it. The game that was in is there again the next time.
+If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter or a digit goes to the next name that starts with it. The game that was in is there again the next time.
 
 **Most 2600 games wait for Reset**, which is Return. Select, which is Tab, chooses the kind of game. Many 7800 games start with a button.
 

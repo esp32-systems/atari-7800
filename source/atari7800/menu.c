@@ -22,6 +22,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -405,9 +406,10 @@ static void _BrowseKey(uint8_t code) {
         case KEY_ENTER: case KEY_KPENTER: _ChooseEntry();break;
         case KEY_ESC:       browsing = false;break;
         default:
-            if (code >= KEY_A && code <= KEY_Z) for (int i = 1;i <= entryCount;i++) { // The first name with that letter, or the next
+            const int first = (code >= KEY_A && code <= KEY_Z) ? code - KEY_A + 'a' : (code >= KEY_1 && code <= KEY_0) ? "1234567890"[code - KEY_1] : 0;
+            if (first != 0) for (int i = 1;i <= entryCount;i++) { // The first name with that letter or digit, or the next
                 const int e = (entry + i) % entryCount;
-                if ((entries[e].name[0] | 0x20) == code - KEY_A + 'a') { entry = e;break; }
+                if (tolower((unsigned char)entries[e].name[0]) == first) { entry = e;break; }
             }
     }
     if (entry >= entryCount) entry = entryCount - 1;

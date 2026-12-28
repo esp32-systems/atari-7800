@@ -2,7 +2,7 @@
 
 For whoever picks this up. Read it first, then `plans.md`.
 
-**It works on the PC, and compiles for the board, where it has never been run.** `../validation.md` has what became of 18,405 files of games.
+**It works on the PC and on the board.** `../validation.md` has what became of 18,405 files of games.
 
 ## The rules
 
