@@ -145,8 +145,7 @@ int MAINPROGRAM(void) {
     HIDInitialise();
     SNDInitialise();
     NETInitialise();
-    if (!MCHInitialise()) { LOG("Not enough memory");return 1; }
-    const bool hasSound = AUDInitialise(SNDGetSampleFrequency());
+    if (!AUDInitialise(SNDGetSampleFrequency()) || !MCHInitialise()) { LOG("Not enough memory");return 1; }     // (The machine writes to the sound as it starts.)
     INPInitialise();
     #ifdef CPU_DEBUGGER
     DBGSetIdle(CTLUpdate);
@@ -154,7 +153,7 @@ int MAINPROGRAM(void) {
     SETSetVolume(SETGetVolume());
     SETLoad();
     _Options();
-    if (hasSound && samples == NULL) SNDSetSource(AUDFill);
+    if (samples == NULL) SNDSetSource(AUDFill);
     if (loadFile != NULL && !_Load()) { LOG("Can't be used : %s : %s",CARProblem(),loadFile);return 1; }
     if (startFile != NULL && !CARInsert(startFile)) { LOG("Can't be started : %s : %s",CARProblem(),startFile);if (framesWanted != 0) return 1; }
     MCHPower();
