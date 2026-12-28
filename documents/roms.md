@@ -29,4 +29,4 @@ None are here, and none can be. Nearly all are still somebody's, even if they ca
 
 **If a game shows nothing, or rubbish, try another copy of it.** One with `[!]` in its name is usually right, and one with `[b1]` is a bad copy.
 
-**If a game's colours are wrong, or it rolls**, choose the television in the menu.
+**If a game shows nothing, or its colours are wrong**, try another television in the menu. A few `.a78` files for PAL say that they are for NTSC.

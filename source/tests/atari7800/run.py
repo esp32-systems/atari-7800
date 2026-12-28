@@ -130,6 +130,9 @@ def Picture(work):
     Check("TIA : a missile is a pixel to the left of a player, and 4 wide",Lit(r) == list(range(35,39)),str(Lit(r)))
     r = Run(work,Cartridge(Kernel(setup + "lda #2 : sta $1f",line.format("$14"))),10)
     Check("TIA : the ball",Lit(r) == [ 35 ],str(Lit(r)))
+    many = "ldx #2 : stx $1f : " + " : ".join([ "nop" ] * 13) + " : sta $14 : nop : nop : sta $14 : nop : nop : nop : sta $14 : ldx #0 : stx $1f"
+    r = Run(work,Cartridge(Kernel(setup + "lda #0",many)),10)
+    Check("TIA : the ball is drawn at once, each time",len(Lit(r)) == 3 and Lit(r)[1] - Lit(r)[0] == 21 and Lit(r)[2] - Lit(r)[1] == 27,str(Lit(r)))
     place = "sta $02 : " + line.format("$10") + "\n"                                        # Once : at 36
     for size,copies,width in ((1,(0,16),8),(2,(0,32),8),(3,(0,16,32),8),(4,(0,64),8),(6,(0,32,64),8),(5,(1,),16),(7,(1,),32)):
         r = Run(work,Cartridge(Kernel(show + place + "lda #{0} : sta $04".format(size),"nop")),10)
@@ -356,6 +359,8 @@ def Files(work):
     Check("Files : and what is plugged in","ports Paddles" in r.report,r.report)
     r = Run(work,Cartridge7("",b"",region = 1),20,name = "t.a78")
     Check("Files : a 7800's header says PAL","7800, PAL" in r.report and Lines(r) == 313,r.report)
+    r = Run(work,Cartridge7("",b""),20,name = "t (PAL).a78")
+    Check("Files : or its name does","7800, PAL" in r.report,r.report)
     game = Cartridge7("",b"")
     for name,bad in (("an empty file",b""),("rubbish",b"\x55" * 5000),("half a header",game[:60]),("only a header",game[:128]),("a board that isn't one",game[:53] + b"\xff\xff" + game[55:]),
                      ("half of its ROM",game[:9000]),("a .zip that is cut off",data.getvalue()[:300]),("one byte",b"\0"),("one that is too long",whole + b"\0" * 77),("3MB",bytes(3 << 20))):

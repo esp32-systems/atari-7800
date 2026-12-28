@@ -299,6 +299,7 @@ static void KEEPINRAM(_Place)(TIAOBJECT *o,uint32_t now) {
     _Object(o,now);
     const int h = (int)(now - tia.lineAt),blank = tia.line->isComb ? TIA_BLANK + COMB : TIA_BLANK;
     o->counter = (h >= blank) ? 157 : (h >= 73) ? 158 : 159;
+    if (o == &tia.objects[TIA_BL]) o->scan = o->start + o->counter - 157;           // Only the ball is drawn at once, so there can be many in a line.
 }
 
 /**

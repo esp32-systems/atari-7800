@@ -53,6 +53,7 @@ static const char *const looksE0[] = { "8DE01F","8DE05F","8DE9FF","0CE01F","ADE0
 static const char *const looksE7[] = { "ADE2FF","ADE5FF","ADE51F","ADE71F","0CE71F","8DE7FF","8DE71F",NULL };
 static const char *const looksFE[] = { "2000D0C6C5","20C3F8A582","D0FB2073FE","2000F084D6",NULL };
 static const char *const looksUA[] = { "8D4002","AD4002","BD1F02","2CC002","8DC002","ADC002",NULL };
+static const char *const looksF8[] = { "ADF8FF","ADF9FF","ADF81F","ADF91F","2CF8FF","2CF9FF",NULL };
 static const char *const looks0840[] = { "AD0008","AD4008","0C00084C","0C0FF8..",NULL };
 static const char *const looksEF[] = { "0CE0FF","ADE0FF","0CE01F","ADE01F",NULL };
 static const char *const looksX07[] = { "AD0D08","AD1D08","AD2D08","0C0D08","0C1D08","0C2D08",NULL };
@@ -63,7 +64,7 @@ static const char *_Guess(const uint8_t *data,int size) {
     const bool hasRAM = size >= 0x2000 && size % 0x1000 == 0 && _HasRAM(data,size);
     if (_Count(data,size,"4450432B") >= 2) { vcsWhy = "It has an ARM processor in it (DPC+), which isn't done";return NULL; }
     if (size >= 0x8000 && (_Count(data,size,"434446") >= 3 || _Count(data,size,"504C5553434446") > 0)) { vcsWhy = "It has an ARM processor in it (CDF), which isn't done";return NULL; }
-    if (size >= 0x8000 && _Count(data,size,"42555300") >= 2 && _Count(data,size,"4255535354") > 0) { vcsWhy = "It has an ARM processor in it (BUS), which isn't done";return NULL; }
+    if (size >= 0x8000 && _Count(data,size,"42555300") >= 2) { vcsWhy = "It has an ARM processor in it (BUS), which isn't done";return NULL; }
     if (size >= 8448 && size % 8448 == 0) return "AR";
     if (size == 0x1800) return "AR";
     if (size <= 0x800) return _HasAny(data,size,looksCV) ? "CV" : "4K";
@@ -74,7 +75,7 @@ static const char *_Guess(const uint8_t *data,int size) {
         if (_HasAny(data,size,looksE0)) return "E0";
         if (_Count(data,size,"853EA900") > 0) return "3E";
         if (_Count(data,size,"853F") >= 2) return "3F";
-        if (_HasAny(data,size,looksUA)) return "UA";
+        if (_HasAny(data,size,looksUA) && !_HasAny(data,size,looksF8)) return "UA";
         if (_HasAny(data,size,looksFE)) return "FE";
         if (_Count(data,size,"AD0008") > 0 && _Count(data,size,"AD4008") > 0) return "0840";
         return "F8";

@@ -155,8 +155,8 @@ int MAINPROGRAM(void) {
     SETLoad();
     _Options();
     if (hasSound && samples == NULL) SNDSetSource(AUDFill);
-    if (loadFile != NULL && !_Load()) { LOG("%s can't be used : %s",loadFile,CARProblem());return 1; }
-    if (startFile != NULL && !CARInsert(startFile)) { LOG("%s can't be started : %s",startFile,CARProblem());if (framesWanted != 0) return 1; }
+    if (loadFile != NULL && !_Load()) { LOG("Can't be used : %s : %s",CARProblem(),loadFile);return 1; }
+    if (startFile != NULL && !CARInsert(startFile)) { LOG("Can't be started : %s : %s",CARProblem(),startFile);if (framesWanted != 0) return 1; }
     MCHPower();
     if (!cartridge.isIn && framesWanted == 0) MENChooseCartridge();
     if (speed >= 0) MCHSetSpeed(speed);

@@ -94,7 +94,7 @@ static bool _Has(const char *name,const char *word) {
 static void _RegionOf(CARTRIDGE *c,const char *name) {
     static const struct { const char *word;int region; } words[] = {
         { "SECAM",REGION_SECAM },{ "(NTSC",REGION_NTSC },{ "_NTSC",REGION_NTSC },{ "-NTSC",REGION_NTSC },{ "PAL-M",REGION_NTSC },{ "PAL60",REGION_PAL },{ "PAL-60",REGION_PAL },
-        { "(PAL",REGION_PAL },{ "_PAL",REGION_PAL },{ "-PAL",REGION_PAL }
+        { "(PAL",REGION_PAL },{ "_PAL",REGION_PAL },{ "-PAL",REGION_PAL },{ "PAL)",REGION_PAL }
     };
     for (int i = 0;i < (int)(sizeof(words) / sizeof(words[0]));i++)
         if (_Has(name,words[i].word)) { c->region = words[i].region;c->isRegionKnown = true;return; }
@@ -134,6 +134,7 @@ static bool _Read7800(CARTRIDGE *c,const uint8_t *data,int size) {
 
 static bool _Read2600(CARTRIDGE *c,const char *name) {
     c->system = SYSTEM_2600;
+    while (c->size > 0x1000 && c->size % 0x1000 == 0 && memcmp(c->data,c->data + c->size / 2,c->size / 2) == 0) c->size /= 2; // It was read twice over.
     c->board = VCSGuessBoard(c->data,c->size);
     if (c->board < 0) return _Fails(vcsWhy);
     VCSGuessPorts(name,c->data,c->size,c->ports);
@@ -177,7 +178,8 @@ bool CARInsertData(const char *name,const uint8_t *data,int size) {
     const CARTRIDGE kept = c;
     const bool ok = (isHeader || _Is7800(copy,whole)) ? _Read7800(&c,copy,whole) : _Read2600(&c,name);
     if (!ok) { free(copy);return false; }
-    if (!isHeader && c.system == SYSTEM_7800 && kept.isRegionKnown) c.region = kept.region;
+    const bool isPAL = kept.isRegionKnown && kept.region == REGION_PAL && !_Has(name,"PAL60"); // Many headers say NTSC when it isn't : nobody filled that in.
+    if (c.system == SYSTEM_7800 && kept.isRegionKnown && (!isHeader || isPAL)) c.region = kept.region;
     free(image);image = copy;
     cartridge = c;
     snprintf(where,sizeof(where),"%s",name);
