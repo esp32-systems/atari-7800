@@ -1,8 +1,8 @@
 # Changes
 
-## Not released yet
+## 28th December 2026 : version 1.2
 
-- **On the SD card, everything is in `/7800`** : the ROMs in `/7800/system`, which were in `/roms`. Move yours, or it won't find them.
+- **A 7800's own ROM goes in `/7800/system` on the SD card**, and not in `/roms`. Move yours, or it won't find it. Games stay in `/7800` and `/2600`.
 - **The network code follows a page that has moved on the PC too**, as it does on the board. Nothing here opens pages yet.
 
 ## 28th December 2026 : version 1.1
