@@ -1,0 +1,21 @@
+Options :
+  -start <path>    a cartridge (.a26, .bin, .a78, or a .zip with one in it) on the storage
+  -load <file>     one from the PC
+  -region <r>      auto (found out from the cartridge), ntsc, pal or secam
+  -shape <n>       across : 0 sharp, 1 as wide as a television's, 2 all the display's width
+  -left <what>     plugged into the left port : auto, joystick, paddles, keypad, driving, gun or trackball
+  -right <what>    into the right one
+  -switches <n>    add up : 1 black and white (a 7800's pause), 2 left difficulty A, 4 right difficulty A
+  -norom           don't start through the 7800's own ROM, if it is there
+  -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>      run for n frames, then close
+  -press <text>    hold buttons : "60:s 70:- 100:ra/l" is Reset at frame 60, nothing at 70, then right and the
+                   button, with left on the second. The letters are a b t (select) s (reset) u d l r, 0 to 9 * #
+                   on a keypad, and < = > for a paddle to the left, middle and right
+  -screenshot <f>  save the display (a PPM file) when it closes
+  -report          say what the cartridge was, and what it did, when it closes
+  -dump <f>        save the 64K that the processor sees when it closes
+  -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
+
+Print Screen is the menu, and Scroll Lock the debugger. Tab is Select and Return is Reset. F3 is the colour switch (a
+7800's pause), F5 and F6 the difficulties. Ctrl-Escape turns it off and on, and Ctrl-F12 is turbo.
