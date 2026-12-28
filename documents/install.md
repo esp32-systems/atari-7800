@@ -28,7 +28,7 @@ If you build it yourself, the file is `source/atari7800/build/board/p4/firmware.
 
 ### Adding games
 
-Put the board's SD card in your PC. Make a folder `roms` on it, and `atari-7800` in that, and copy games for either machine (`.a26`, `.a78`, `.bin`, or `.zip` files with one in each) there. Put the card back in the board and restart it. It shows a list of them.
+Put the board's SD card in your PC. Make folders `7800` and `2600` on it, and copy each machine's games (`.a78`, `.a26`, `.bin`, or `.zip` files with one in each) to its own. Put the card back in the board and restart it. It shows a list of them.
 
 ### If it doesn't work
 

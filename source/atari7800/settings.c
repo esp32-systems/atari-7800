@@ -28,8 +28,8 @@
 #define DIRECTORY       "/"
 #define FILE_NAME       "/atari7800.cfg"
 #else
-#define DIRECTORY       "/atari-7800"
-#define FILE_NAME       "/atari-7800/atari7800.cfg"                                    // The rest of the card is for other things.
+#define DIRECTORY       "/7800"
+#define FILE_NAME       "/7800/atari7800.cfg"                                         // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (2048)                                                      // The most that is read
 #define USUAL_VOLUME    (70)

@@ -1,6 +1,6 @@
 # What was tried
 
-28th December 2026, on the PC. **It hasn't been on the board**, only compiled for it.
+28th December 2026, on the PC. **On the board** nine games were measured, for both machines, all at full speed, with 11% to 52% of core 0 used.
 
 ## The tests
 

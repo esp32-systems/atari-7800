@@ -1,6 +1,6 @@
 # ROMs, and games
 
-**It needs no ROMs.** They go in `/roms/atari-7800` on the SD card, with the games. On a PC that can also be `build/roms/atari-7800`, beside the program.
+**It needs no ROMs.** Games go in `/7800` and `/2600` on the SD card. A 7800's own ROM, if you have it, goes in `/roms/atari-7800`. On a PC that can also be `build/roms/atari-7800`, beside the program.
 
 ## The 7800's own ROM
 

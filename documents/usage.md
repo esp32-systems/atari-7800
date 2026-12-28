@@ -27,7 +27,7 @@ It needs a C compiler, CMake and SDL3. `build/atari7800 --help` lists the option
 
 ## Starting a game
 
-A game is a `.a26`, `.a78` or `.bin` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/roms/atari-7800`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+A game is a `.a26`, `.a78` or `.bin` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put a 7800's in `/7800`, and a 2600's in `/2600`. The list starts where the last game was, or in `/7800`. For the other, go up with `../`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter goes to the next name that starts with it. The game that was in is there again the next time.
 
@@ -73,7 +73,7 @@ A 2600's joystick has one button, and any of them is it. "Keys" in the menu chan
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `atari7800.cfg`, which is in `/atari-7800` on the board.
+Arrow keys move and change, and Return chooses. What you choose is kept in `atari7800.cfg`, which is in `/7800` on the board.
 
 - **Television** : NTSC is America's, 60 pictures a second. PAL is Europe's, 50. SECAM is France's, and a 2600 has only 8 colours on it. "Auto" counts the lines that a 2600 game makes, and looks in a 7800 game's header.
 - **Pixels** : sharp, as wide as a television's, or all the display.

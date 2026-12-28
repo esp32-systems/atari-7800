@@ -46,7 +46,7 @@
 #define BOX_HEIGHT      ((ROWS + 2) * CELL_HEIGHT)
 #define BOX_X           ((DSP_WIDTH - BOX_WIDTH) / 2)
 #define BOX_Y           ((DSP_HEIGHT - BOX_HEIGHT) / 2)
-#define ROMS            "/roms/atari-7800"                                          // Where cartridges are
+#define ROMS            "/roms/atari-7800"                                          // Cartridges can be here as well
 #define KEYS            (16)                                                        // In the queue, a power of 2
 
 #define COLOUR_BORDER   (0x404040)
@@ -227,16 +227,31 @@ static void _ReadDirectory(void) {
     qsort(entries + first,entryCount - first,sizeof(ENTRY),_Compare);
 }
 
+static bool _IsThere(char *name) {
+    const int32_t h = FSOpenDirectory(name);
+    if (h >= 0) FSCloseDirectory(h);
+    return h >= 0;
+}
+
+//
+//      It starts where the last one is, or in the first of the usual places that there is.
+//
 static void _Browse(void) {
     if (!STGIsAvailable()) { _Say("There is no storage");return; }
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
     const char *last = CARWhere();
-    snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : ROMS "/");  // It starts where the last one is,
-    const int32_t h = (last[0] == '/') ? -1 : FSOpenDirectory(ROMS);                // or where they are kept.
-    if (h >= 0) FSCloseDirectory(h); else if (last[0] != '/') strcpy(directory,"/");
-    char *slash = strrchr(directory,'/');
-    slash[(slash == directory) ? 1 : 0] = '\0';
+    if (last[0] == '/') {
+        snprintf(directory,sizeof(directory),"%s",last);
+        char *slash = strrchr(directory,'/');
+        slash[(slash == directory) ? 1 : 0] = '\0';
+    } else {
+        static char *const places[] = { "/7800","/2600",ROMS };
+        strcpy(directory,"/");
+        for (int i = 0;i < (int)(sizeof(places) / sizeof(places[0])) && directory[1] == '\0';i++) {
+            if (_IsThere(places[i])) strcpy(directory,places[i]);
+        }
+    }
     browsing = true;
     _ReadDirectory();
 }
