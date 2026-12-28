@@ -56,18 +56,18 @@ jobs:
           cmake -S SDL3-$SDL_VERSION -B sdl -DCMAKE_BUILD_TYPE=Release -DSDL_TESTS=OFF -DCMAKE_INSTALL_PREFIX="$HOME/sdl" -DCMAKE_INSTALL_LIBDIR=lib
           cmake --build sdl -j4 && cmake --install sdl
       - name: Build
-        run: CMAKE_PREFIX_PATH="$HOME/sdl" make -C source/nes emulator
+        run: CMAKE_PREFIX_PATH="$HOME/sdl" make -C source/atari7800 emulator
       - name: Test it
-        run: python3 source/tests/nes/run.py
+        run: python3 source/tests/atari7800/run.py
       - name: Put it together
         run: |
-          mkdir -p out && cp build/nes LICENSE NOTICE documents/*.md out/
+          mkdir -p out && cp build/atari7800 LICENSE NOTICE documents/*.md out/
           cp -L ~/sdl/lib/libSDL3.so.0 out/
-          patchelf --set-rpath '$ORIGIN' out/nes
-          out/nes --help
-          tar czf nes-linux.tar.gz --transform 's,^out,nes,' out
+          patchelf --set-rpath '$ORIGIN' out/atari7800
+          out/atari7800 --help
+          tar czf atari7800-linux.tar.gz --transform 's,^out,atari7800,' out
       - uses: actions/upload-artifact@v7
-        with: { name: nes-linux, path: nes-linux.tar.gz, if-no-files-found: error }
+        with: { name: atari7800-linux, path: atari7800-linux.tar.gz, if-no-files-found: error }
 
   windows:
     runs-on: ubuntu-24.04
@@ -78,10 +78,10 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -qy gcc-mingw-w64-x86-64
       - name: Build
         run: |
-          make -C source/nes windows
+          make -C source/atari7800 windows
           cp LICENSE NOTICE documents/*.md build/windows/
       - uses: actions/upload-artifact@v7
-        with: { name: nes-windows, path: build/windows, if-no-files-found: error }
+        with: { name: atari7800-windows, path: build/windows, if-no-files-found: error }
 
   windows-test:
     needs: windows
@@ -89,12 +89,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/download-artifact@v8
-        with: { name: nes-windows, path: nes }
+        with: { name: atari7800-windows, path: atari7800 }
       - name: It runs
         shell: bash
         run: |
-          cd nes && ./nes.exe --help
-          mkdir card && ./nes.exe -storage card -headless -speed 0 -frames 100 -dump dump.bin && test "$(wc -c <dump.bin)" = 65536
+          cd atari7800 && ./atari7800.exe --help
+          mkdir card && ./atari7800.exe -storage card -headless -speed 0 -frames 100 -dump dump.bin && test "$(wc -c <dump.bin)" = 65536
 
   board:
     runs-on: ubuntu-24.04
@@ -110,11 +110,11 @@ jobs:
       - name: Build
         run: |
           pip install -q platformio==6.2.0
-          make -C source/nes compile
+          make -C source/atari7800 compile
           mkdir -p out && cp LICENSE NOTICE documents/*.md out/
-          cp source/nes/build/board/p4/firmware.factory.bin out/nes-board.bin
+          cp source/atari7800/build/board/p4/firmware.factory.bin out/atari7800-board.bin
       - uses: actions/upload-artifact@v7
-        with: { name: nes-board, path: out, if-no-files-found: error }
+        with: { name: atari7800-board, path: out, if-no-files-found: error }
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -128,8 +128,8 @@ jobs:
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mv nes-windows nes && zip -qr nes-windows.zip nes
-          (cd nes-board && zip -qr ../nes-board.zip *)
+          mv atari7800-windows atari7800 && zip -qr atari7800-windows.zip atari7800
+          (cd atari7800-board && zip -qr ../atari7800-board.zip *)
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
-            --notes "It needs no ROMs. roms.md says where games are. The board : esptool write-flash 0 nes-board.bin, as install.md says" \
-            nes-linux/nes-linux.tar.gz nes-windows.zip nes-board.zip nes-board/nes-board.bin
+            --notes "It needs no ROMs. roms.md says where games are. The board : esptool write-flash 0 atari7800-board.bin, as install.md says" \
+            atari7800-linux/atari7800-linux.tar.gz atari7800-windows.zip atari7800-board.zip atari7800-board/atari7800-board.bin

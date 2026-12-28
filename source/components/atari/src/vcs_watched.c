@@ -28,6 +28,7 @@ static uint8_t _Read(uint32_t address) {
 }
 static void _Write(uint32_t address,uint8_t d) { vcsBoard->watch(address & 0x1FFF,d);if (!(address & 0x1000)) VCSSlowWrite(address,d); }
 
+#define C65_KEEP(x)             x                                                   // (Few games need it, and there isn't room for them all.)
 #define C65_RUN                 VCSWatchedRun
 #define C65_RESET               VCSWatchedReset
 #define C65_STEP                CYCLE

@@ -1,23 +1,32 @@
 # ROMs, and games
 
-**It needs no ROMs.** A NES has none : everything is in the cartridge.
+**It needs no ROMs.** They go in `/roms/atari-7800` on the SD card, with the games. On a PC that can also be `build/roms/atari-7800`, beside the program.
 
-None are here, and none can be. Nearly all games are still somebody's, even if they can't be bought. Some new ones, called homebrew, are free, and say so where their authors have put them.
+## The 7800's own ROM
 
-## The files it takes
+A 7800 has a small ROM. It looks at the cartridge, shows Atari's logo, and starts it as a 7800's or a 2600's. If it is there it is used, unless the menu says not. Without it a game starts at once. A 2600 has none.
+
+| | Size | SHA-256 |
+| --- | --- | --- |
+| `7800.u7`, America's | 4K | `7d94551defcd8e7b045a34255654d6d169a683f63062d51dee3eedabf2042db0` |
+| `c300558-001a.u7`, an earlier one for America, with a game in it (Asteroids) | 16K | `9a968a7d6ca762721d70e2bac2b23e9dff5b88d5c29aad80dfa6b72457e831d1` |
+| `c300558-001b.u7`, Europe's, with a game in it | 16K | `63e1884e27c89d47e968e2c31dd268e17b415be590865739d5b366c76c123c48` |
+
+The sums are of the owner's files. There is nowhere that gives them away with leave to : they are Atari's, and aren't here. If you have a 7800, you can read its chip.
+
+America's ROM checks that a game has Atari's signature, and starts it as a 2600's if it hasn't. Many homebrew games aren't signed. **Those are started again without the ROM.**
+
+## Games
+
+None are here, and none can be. Nearly all are still somebody's, even if they can't be bought. Some new ones, called homebrew, are free, and say so where their authors have put them.
 
 | | |
 | --- | --- |
-| `.nes` | The usual one. Its first 16 bytes say what board it is for. Both kinds, iNES and NES 2.0 |
-| `.unf` `.unif` | The other kind, with the board's name in it |
+| `.a26` `.bin` | A 2600's. It is only the program : what board it had, and what was plugged in, are worked out |
+| `.a78` | A 7800's, with 128 bytes at the start that say what it is |
+| `.bin` | A 7800's with no start is known too, if it has a signature's marks |
 | `.zip` | With one of those in it. The first is used |
 
-Not `.7z`, and not `.fds`, which are disks.
+**If a game shows nothing, or rubbish, try another copy of it.** One with `[!]` in its name is usually right, and one with `[b1]` is a bad copy.
 
-## Files that are wrong
-
-Many old files have a wrong start, as somebody typed it in. Some 75 of those are known, and are put right when they are loaded : another board, a picture that repeats the other way, or a battery that isn't mentioned. The list is `source/components/nes/src/nes_known.c`. The file isn't changed.
-
-**If a game shows nothing, or rubbish, try another copy of it.** One with `[!]` in its name is usually right.
-
-**A European game may need PAL.** An old file seldom says so. It is used if the name has `(E)`, `(Europe)` or the name of a country there. Otherwise choose it in the menu.
+**If a game's colours are wrong, or it rolls**, choose the television in the menu.

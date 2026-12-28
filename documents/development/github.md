@@ -1,12 +1,12 @@
 # GitHub, and putting it on the board
 
-The repository is https://github.com/esp32-systems/nes. `.github/workflows/build.yml` has GitHub build three things, each time `main` is pushed (unless only `development` or `components` documents changed) :
+The repository will be https://github.com/esp32-systems/atari-7800. It is only on the owner's PC yet. `.github/workflows/build.yml` has GitHub build three things, each time `main` is pushed (unless only `development` or `components` documents changed) :
 
 | | |
 | --- | --- |
-| `nes-linux` | The program, and SDL3. Built on Ubuntu 24.04, so for that or newer |
-| `nes-windows` | The program, and SDL3. It is built on Linux, then started on Windows |
-| `nes-board` | One file for the board, `nes-board.bin` |
+| `atari7800-linux` | The program, and SDL3. Built on Ubuntu 24.04, so for that or newer |
+| `atari7800-windows` | The program, and SDL3. It is built on Linux, then started on Windows |
+| `atari7800-board` | One file for the board, `atari7800-board.bin` |
 
 They are at the bottom of the run's page, under "Actions", and are kept for 90 days. Each has the licence and the documents.
 
@@ -17,7 +17,7 @@ They are at the bottom of the run's page, under "Actions", and are kept for 90 d
 1. On the PC, look at the picture that this leaves, with any game (`../roms.md`). `-press` starts it :
 
 ```
-build/nes -headless -speed 0 -frames 900 -load game.gtr -press "300:s 310:-" -screenshot 1.ppm
+build/atari7800 -headless -speed 0 -frames 900 -load game.a26 -press "300:s 310:-" -screenshot 1.ppm
 ```
 
 2. Run the tests in `tests.md`. All should pass.
@@ -39,12 +39,12 @@ That builds them again, and makes a release with all three, the documents and th
 | | |
 | --- | --- |
 | `python3 source/scripts/flash.py` | Fetch GitHub's latest, and put it on the board. It needs `gh`, signed in |
-| `python3 source/scripts/flash.py nes-board.bin` | A file |
-| `esptool write-flash 0 nes-board.bin` | The same, with nothing from here : `../install.md` has it for users |
-| `make upload`, in `source/nes` | Build it here, and send it. Quickest when changing the code |
+| `python3 source/scripts/flash.py atari7800-board.bin` | A file |
+| `esptool write-flash 0 atari7800-board.bin` | The same, with nothing from here : `../install.md` has it for users |
+| `make upload`, in `source/atari7800` | Build it here, and send it. Quickest when changing the code |
 
 The SD card isn't touched. Anything in the flash's `nvs` part is cleared, but nothing is kept there.
 
 ## The Windows version, here
 
-`make windows`, in `source/nes`, makes `build/windows/nes.exe`. It needs `gcc-mingw-w64-x86-64`. Wine runs it.
+`make windows`, in `source/atari7800`, makes `build/windows/atari7800.exe`. It needs `gcc-mingw-w64-x86-64`. Wine runs it.

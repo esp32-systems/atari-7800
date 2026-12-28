@@ -1,14 +1,14 @@
-# NES
+# Atari 7800 and 2600
 
-An emulator of Nintendo's NES and Famicom for the Olimex ESP32-P4-PC board and the PC.
+An emulator of the Atari 7800, and of the 2600 that is inside it, for the Olimex ESP32-P4-PC board and the PC.
 
-It runs cartridges with about 170 kinds of board in them, NTSC and PAL, with two or four pads, the light gun, and what they save. **It needs no ROMs**, and comes with no games : [about them](documents/roms.md).
+It runs both machines' cartridges, NTSC, PAL and SECAM, and finds out by itself which one a file is for. It has joysticks, paddles, keypads, driving controllers, the light gun and the trackball. **It needs no ROMs**, and comes with no games : [about them](documents/roms.md).
 
 | | |
 | --- | --- |
 | [Installing it](documents/install.md) | On the board, Linux or Windows |
 | [Using it](documents/usage.md) | The keys, the menu, the debugger, and building it |
-| [Games](documents/roms.md) | What files it takes |
+| [ROMs and games](documents/roms.md) | What files it takes |
 | [Enhancements](documents/enhancements.md) | What a real one hasn't got |
 | [Limits](documents/limits.md) | What it doesn't do |
 | [What it was checked with](documents/validation.md) | |

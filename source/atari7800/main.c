@@ -118,7 +118,8 @@ static bool _SaveMemory(void) {
  * @brief      -report : a line that a script can read, for running many of them.
  */
 static void _Report(void) {
-    static uint8_t colours[0x1000000 / 8];
+    uint8_t *colours = calloc(0x1000000 / 8,1);                                     // A bit for each there could be. (2M : too much for a static.)
+    if (colours == NULL) return;
     const uint8_t *p = DSPGetFrameBuffer();
     int count = 0,first = -1,last = -1;
     for (int y = 0;y < DSP_HEIGHT;y++) for (int x = 0;x < DSP_WIDTH;x += 2) {
@@ -130,6 +131,7 @@ static void _Report(void) {
     const MCHSTATISTICS *s = MCHGetStatistics();
     printf("report : %s : board %s : lines %d : odd %d : colours %d : rows %d to %d : pc %04X%s : ports %s, %s\n",MCHName(),CARBoard(),s->lines,(int)s->odd,count,first,last,c65.pc,
            c65.isJammed ? " jammed" : "",PADPortName(PADPort(0)),PADPortName(PADPort(1)));
+    free(colours);
 }
 
 static void _SaveSamples(void) {                                                    // -samples : a frame's

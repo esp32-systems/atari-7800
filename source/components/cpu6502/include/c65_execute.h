@@ -41,12 +41,38 @@
 #define C65_UNLIKELY(x) __builtin_expect(!!(x),0)
 
 //
+//      Whether it is kept in internal RAM, which is some 60K.
+//
+#ifndef C65_KEEP
+#define C65_KEEP(x)     KEEPINRAM(x)
+#endif
+
+//
+//      What isn't quick is out of the way here, as reading and writing are in the processor some 600 times. Each gives back what cycle it is.
+//
+static uint32_t __attribute__((noinline)) C65_KEEP(_C65Wait)(uint32_t address,uint32_t cycle,uint32_t bus) {
+    c65.cycle = cycle;c65.bus = bus;
+    C65_DMA(address);
+    return c65.cycle;
+}
+static uint32_t __attribute__((noinline)) C65_KEEP(_C65SlowRead)(uint32_t address,uint32_t cycle,uint32_t bus) {
+    c65.cycle = cycle;c65.bus = bus;
+    c65.bus = C65_SLOW_READ(address);
+    return c65.cycle;
+}
+static uint32_t __attribute__((noinline)) C65_KEEP(_C65SlowWrite)(uint32_t address,uint32_t cycle,uint32_t bus) {
+    c65.cycle = cycle;c65.bus = bus;
+    C65_SLOW_WRITE(address,bus);
+    return c65.cycle;
+}
+
+//
 //      Reading and writing. cycle and bus are locals of C65_RUN().
 //
-#define WAITDMA(ad)     if (C65_UNLIKELY(C65_PASSED(cycle,c65.dmaAt))) { c65.cycle = cycle;c65.bus = bus;C65_DMA(ad);cycle = c65.cycle;bus = c65.bus; }
+#define WAITDMA(ad)     if (C65_UNLIKELY(C65_PASSED(cycle,c65.dmaAt))) cycle = _C65Wait(ad,cycle,bus);
 #define WAITWRITE(ad)   if (C65_HALT_WRITES) { WAITDMA(ad); }
-#define SLOWRD(ad)      { c65.cycle = cycle;c65.bus = bus;bus = C65_SLOW_READ(ad);cycle = c65.cycle; }
-#define SLOWWR(ad)      { c65.cycle = cycle;c65.bus = bus;C65_SLOW_WRITE(ad,bus);cycle = c65.cycle; }
+#define SLOWRD(ad)      { cycle = _C65SlowRead(ad,cycle,bus);bus = c65.bus; }
+#define SLOWWR(ad)      { cycle = _C65SlowWrite(ad,cycle,bus); }
 #define RD(ad) ({                                                                                           \
     const uint32_t _a = (ad);                                                                               \
     WAITDMA(_a);                                                                                            \
@@ -163,37 +189,36 @@
         if (fC) a = (a + 0x60) & 0xFF;                                                                      \
     } }
 
+//
+//      What most instructions do is after the address is known, and is the same for all of them. So those that aren't common go to one place for
+//      it (change, changeZero, read and alu below), where bits 5 to 7 of the opcode say what it is. That halves the size of this.
+//
 #define ALU_GROUP(base,OP)                                                                                  \
-    case base+0x01: EA_IZX; m = RD(ea); OP; break;                                                          \
+    case base+0x01: EA_IZX; goto read;                                                                      \
     case base+0x05: EA_ZP;  m = RDZ(ea); OP; break;                                                         \
     case base+0x09: NEXT(); m = t; OP; break;                                                               \
     case base+0x0D: EA_ABS; m = RD(ea); OP; break;                                                          \
-    case base+0x11: EA_IZY; m = RD(ea); OP; break;                                                          \
+    case base+0x11: EA_IZY; goto read;                                                                      \
     case base+0x15: EA_ZPX; m = RDZ(ea); OP; break;                                                         \
-    case base+0x19: EA_ABY; m = RD(ea); OP; break;                                                          \
-    case base+0x1D: EA_ABX; m = RD(ea); OP; break;
+    case base+0x19: EA_ABY; goto read;                                                                      \
+    case base+0x1D: EA_ABX; goto read;
 
 //
-//      Those that change memory write what they read back first.
+//      Those that change memory write what they read back first. The undocumented ones (the odd columns) do that, then an ALU instruction.
 //
-#define CHANGE(OP)      { m = RD(ea); WR(ea,m); OP; WR(ea,m); }
-#define CHANGEZ(OP)     { m = RDZ(ea); WRZ(ea,m); OP; WRZ(ea,m); }
-#define CHANGE_GROUP(base,OP)                                                                               \
-    case base+0x06: EA_ZP;   CHANGEZ(OP); NZ(m); break;                                                     \
-    case base+0x0E: EA_ABS;  CHANGE(OP); NZ(m); break;                                                      \
-    case base+0x16: EA_ZPX;  CHANGEZ(OP); NZ(m); break;                                                     \
-    case base+0x1E: EA_ABXW; CHANGE(OP); NZ(m); break;
-//
-//      The undocumented ones that do that, then an ALU instruction.
-//
-#define BOTH_GROUP(base,OP,THEN)                                                                            \
-    case base+0x03: EA_IZX;  CHANGE(OP); THEN; break;                                                       \
-    case base+0x07: EA_ZP;   CHANGEZ(OP); THEN; break;                                                      \
-    case base+0x0F: EA_ABS;  CHANGE(OP); THEN; break;                                                       \
-    case base+0x13: EA_IZYW; CHANGE(OP); THEN; break;                                                       \
-    case base+0x17: EA_ZPX;  CHANGEZ(OP); THEN; break;                                                      \
-    case base+0x1B: EA_ABYW; CHANGE(OP); THEN; break;                                                       \
-    case base+0x1F: EA_ABXW; CHANGE(OP); THEN; break;
+#define CHANGEALL                                                                                           \
+    case 0x06: case 0x26: case 0x46: case 0x66: case 0xC6: case 0xE6: EA_ZP; goto changeZero;                \
+    case 0x16: case 0x36: case 0x56: case 0x76: case 0xD6: case 0xF6: EA_ZPX; goto changeZero;               \
+    case 0x0E: case 0x2E: case 0x4E: case 0x6E: case 0xCE: case 0xEE: EA_ABS; goto change;                   \
+    case 0x1E: case 0x3E: case 0x5E: case 0x7E: case 0xDE: case 0xFE: EA_ABXW; goto change;                  \
+    case 0x03: case 0x23: case 0x43: case 0x63: case 0xC3: case 0xE3: EA_IZX; goto change;                   \
+    case 0x07: case 0x27: case 0x47: case 0x67: case 0xC7: case 0xE7: EA_ZP; goto changeZero;                \
+    case 0x0F: case 0x2F: case 0x4F: case 0x6F: case 0xCF: case 0xEF: EA_ABS; goto change;                   \
+    case 0x13: case 0x33: case 0x53: case 0x73: case 0xD3: case 0xF3: EA_IZYW; goto change;                  \
+    case 0x17: case 0x37: case 0x57: case 0x77: case 0xD7: case 0xF7: EA_ZPX; goto changeZero;               \
+    case 0x1B: case 0x3B: case 0x5B: case 0x7B: case 0xDB: case 0xFB: EA_ABYW; goto change;                  \
+    case 0x1F: case 0x3F: case 0x5F: case 0x7F: case 0xDF: case 0xFF: EA_ABXW; goto change;
+#define ALTER           switch (op >> 5) { case 0: ASL;break;case 1: ROL;break;case 2: LSR;break;case 3: ROR;break;case 6: DEC;break;case 7: INC;break; }
 
 //
 //      SHA, SHX, SHY, TAS : what is written is anded with the high byte of the address before indexing, plus 1. If the index took
@@ -215,7 +240,7 @@
  *
  * @return     0 to go on, 1 for an interrupt (whichever), 2 to stop
  */
-static int KEEPINRAM(_C65Attend)(void) {
+static int C65_KEEP(_C65Attend)(void) {
     C65STATE *c = &c65;
     while (true) {
         while (C65_PASSED(c->cycle,c->eventAt)) C65_EVENT();
@@ -237,7 +262,7 @@ static int KEEPINRAM(_C65Attend)(void) {
 /**
  * @brief      Which vector an interrupt or BRK uses, once two bytes are pushed : an NMI that comes before then has it.
  */
-static uint32_t KEEPINRAM(_C65Vector)(uint32_t cycle) {
+static uint32_t C65_KEEP(_C65Vector)(uint32_t cycle) {
     if ((int32_t)(cycle - c65.nmiAt) < C65_STEP) return 0xFFFE;
     c65.cycle = cycle;c65.nmiAt = cycle + C65_FAR;
     C65Refresh();
@@ -250,7 +275,7 @@ static uint32_t KEEPINRAM(_C65Vector)(uint32_t cycle) {
 /**
  * @brief      Run it until C65Stop() is called.
  */
-C65_JUMPTABLE KEEPINRAM(void C65_RUN(void)) {
+C65_JUMPTABLE C65_KEEP(void C65_RUN(void)) {
     uint32_t a = c65.a,x = c65.x,y = c65.y,s = c65.s,pc = c65.pc;
     uint32_t cycle = c65.cycle,bus = c65.bus;
     uint32_t fN,fZ,fV,fD,fI,fC;
@@ -280,22 +305,11 @@ C65_JUMPTABLE KEEPINRAM(void C65_RUN(void)) {
             ALU_GROUP(0x00,ORA)
             ALU_GROUP(0x20,AND)
             ALU_GROUP(0x40,EOR)
-            ALU_GROUP(0x60,ADC(m))
+            ALU_GROUP(0x60,goto alu)
             ALU_GROUP(0xA0,{ a = m;NZ(a); })                                        // LDA
             ALU_GROUP(0xC0,CMP(a,m))
-            ALU_GROUP(0xE0,SBC(m))
-            CHANGE_GROUP(0x00,ASL)
-            CHANGE_GROUP(0x20,ROL)
-            CHANGE_GROUP(0x40,LSR)
-            CHANGE_GROUP(0x60,ROR)
-            CHANGE_GROUP(0xC0,DEC)
-            CHANGE_GROUP(0xE0,INC)
-            BOTH_GROUP(0x00,ASL,ORA)                                                // SLO
-            BOTH_GROUP(0x20,ROL,AND)                                                // RLA
-            BOTH_GROUP(0x40,LSR,EOR)                                                // SRE
-            BOTH_GROUP(0x60,ROR,ADC(m))                                             // RRA
-            BOTH_GROUP(0xC0,DEC,CMP(a,m))                                           // DCP
-            BOTH_GROUP(0xE0,INC,SBC(m))                                             // ISC
+            ALU_GROUP(0xE0,goto alu)
+            CHANGEALL
 
             case 0x0A:  m = a;ASL;a = m;NZ(a);break;
             case 0x2A:  m = a;ROL;a = m;NZ(a);break;
@@ -420,7 +434,7 @@ C65_JUMPTABLE KEEPINRAM(void C65_RUN(void)) {
             case 0x4B:  NEXT();m = a & t;LSR;a = m;NZ(a);break;                     // ALR
             case 0x6B:  NEXT();m = t;ARR;break;
             case 0xCB:  NEXT();m = a & x;CMP(m,t);x = (m - t) & 0xFF;break;         // AXS
-            case 0xEB:  NEXT();SBC(t);break;
+            case 0xEB:  NEXT();m = t;goto alu;
             case 0xAB:  NEXT();a = x = (a | 0xEE) & t;NZ(a);break;                 // LAX #n and XAA depend on the chip. (This is what
             case 0x8B:  NEXT();a = (a | 0xEE) & x & t;NZ(a);break;                  // most chips do.)
             case 0xBB:  EA_ABY;a = x = s = s & RD(ea);NZ(a);break;                  // LAS
@@ -431,6 +445,36 @@ C65_JUMPTABLE KEEPINRAM(void C65_RUN(void)) {
             case 0x9B:  BASE_ABS;s = a & x;STORE_HIGH(s,y);break;                   // TAS
             case 0x02: case 0x12: case 0x22: case 0x32: case 0x42: case 0x52: case 0x62: case 0x72: case 0x92: case 0xB2: case 0xD2: case 0xF2:
                 c65.isJammed = true;c65.cycle = cycle;C65Refresh();                 // It stops.
+                break;
+            //
+            //      What they share
+            //
+            changeZero:
+                m = RDZ(ea);WRZ(ea,m);
+                ALTER;
+                WRZ(ea,m);
+                if (op & 1) goto alu;
+                NZ(m);
+                break;
+            change:
+                m = RD(ea);WR(ea,m);
+                ALTER;
+                WR(ea,m);
+                if (op & 1) goto alu;
+                NZ(m);
+                break;
+            read:
+                m = RD(ea);
+            alu:
+                switch (op >> 5) {
+                    case 0: ORA;break;
+                    case 1: AND;break;
+                    case 2: EOR;break;
+                    case 3: ADC(m);break;
+                    case 5: a = m;NZ(a);break;
+                    case 6: CMP(a,m);break;
+                    case 7: SBC(m);break;
+                }
                 break;
         }
     }

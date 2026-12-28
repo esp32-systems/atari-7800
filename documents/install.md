@@ -1,34 +1,34 @@
-# Installing the NES emulator
+# Installing the Atari 7800 and 2600 emulator
 
 The emulator runs on the Olimex ESP32-P4-PC board, or on a Windows or Linux PC. It needs no ROMs. Games are extra : `roms.md`.
 
 ## Installing it on the board
 
-You need the file `nes-board.bin`. You copy it to the board over USB with a program called esptool.
+You need the file `atari7800-board.bin`. You copy it to the board over USB with a program called esptool.
 
 1. Go to https://github.com/espressif/esptool/releases and download the file for your computer. Its name includes `windows`, `linux` or `macos`.
-2. Unpack it into a folder, and copy `nes-board.bin` into the folder that contains the esptool program.
+2. Unpack it into a folder, and copy `atari7800-board.bin` into the folder that contains the esptool program.
 3. Plug a USB cable into your PC and the board's USB-C socket.
 4. Open a terminal in that folder. On Windows, open the folder in Explorer, type `cmd` in the address bar and press Enter.
 5. On Windows, type:
 
    ```
-   esptool.exe write-flash 0 nes-board.bin
+   esptool.exe write-flash 0 atari7800-board.bin
    ```
 
    On Linux or a Mac, type:
 
    ```
-   ./esptool write-flash 0 nes-board.bin
+   ./esptool write-flash 0 atari7800-board.bin
    ```
 
 When it has finished, the board restarts and runs the emulator.
 
-If you build it yourself, the file is `source/nes/build/board/p4/firmware.factory.bin`.
+If you build it yourself, the file is `source/atari7800/build/board/p4/firmware.factory.bin`.
 
 ### Adding games
 
-Put the board's SD card in your PC. Make a folder `roms` on it, and `nes` in that, and copy games (`.nes`, or `.zip` files with one in each) there. Put the card back in the board and restart it. It shows a list of them.
+Put the board's SD card in your PC. Make a folder `roms` on it, and `atari-7800` in that, and copy games for either machine (`.a26`, `.a78`, `.bin`, or `.zip` files with one in each) there. Put the card back in the board and restart it. It shows a list of them.
 
 ### If it doesn't work
 
@@ -46,8 +46,8 @@ sudo usermod -aG dialout $USER
 
 There is nothing to install: the emulator runs from its own folder.
 
-1. Unpack the Windows download into a folder, such as `C:\nes`. Keep `nes.exe` and `SDL3.dll` together.
-2. Copy some games (`.nes` or `.zip`) into the same folder.
-3. Double-click `nes.exe`. It shows a list of them. Choose one with the arrow keys, and press Return.
+1. Unpack the Windows download into a folder, such as `C:\atari7800`. Keep `atari7800.exe` and `SDL3.dll` together.
+2. Copy some games (`.a26`, `.a78` or `.zip`) into the same folder.
+3. Double-click `atari7800.exe`. It shows a list of them. Choose one with the arrow keys, and press Return.
 
 `usage.md` has the keys.

@@ -1,52 +1,66 @@
 # Using it
 
-It is a NES, or a Famicom : a 6502 at 1.79MHz with the sound in the same chip, a picture chip, two pads and a light gun.
+It is an Atari 7800, which has a whole 2600 inside it, as a real one does. Which of them it is depends on the cartridge.
 
 ## On a PC
 
 ```
-make -C source/nes emulator
-build/nes -load game.nes
+make -C source/atari7800 emulator
+build/atari7800 -load game.a26
 ```
 
-It needs a C compiler, CMake and SDL3. `build/nes --help` lists the options.
+It needs a C compiler, CMake and SDL3. `build/atari7800 --help` lists the options.
 
 | | |
 | --- | --- |
 | `-start <file>` | A cartridge on the storage |
 | `-load <file>` | One from anywhere on the PC |
-| `-region <r>` | `auto`, `ntsc`, `pal` or `dendy` |
-| `-shape <n>` | Pixels : 0 square, 1 as wide as a television's, 2 all the width |
-| `-edges` | Hide the 8 rows at the top and at the bottom |
-| `-sprites` | All the sprites in a line, not only 8 |
-| `-four` | The adapter for four players |
-| `-turbo` | The processor as fast as there is time for |
+| `-region <r>` | `auto`, `ntsc`, `pal` or `secam` |
+| `-shape <n>` | Across : 0 sharp, 1 as wide as a television's, 2 all the width |
+| `-left <what>` `-right <what>` | What is plugged in : `auto`, `joystick`, `paddles`, `keypad`, `driving`, `gun` or `trackball` |
+| `-switches <n>` | Add up : 1 black and white (a 7800's pause), 2 the left difficulty at A, 4 the right one |
+| `-norom` | Don't start through the 7800's own ROM, if it is there |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
-| `-press <text>` | Hold pads' buttons, for tests. `--help` has an example |
-| `-frames <n>` `-screenshot <file>` `-dump <file>` `-dumpppu <file>` `-samples <file>` | Run for so long, then save the picture, the memory, the picture chip's memory or the sound |
+| `-press <text>` | Hold buttons, for tests. `--help` has an example |
+| `-frames <n>` `-screenshot <file>` `-dump <file>` `-samples <file>` `-report` | Run for so long, then save the picture, the memory or the sound, or say what the cartridge was |
 | `-storage <dir>` `-headless` `-control [port]` `-debug` | Where the "SD card" is, no window, `control.py`, and start in the debugger |
 
 ## Starting a game
 
-A game is a `.nes` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/roms/nes`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+A game is a `.a26`, `.a78` or `.bin` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/roms/atari-7800`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter goes to the next name that starts with it. The game that was in is there again the next time.
 
-## The pads
+**Most 2600 games wait for Reset**, which is Return. Select, which is Tab, chooses the kind of game. Many 7800 games start with a button.
 
-| | Player 1 | Player 2 | A USB gamepad |
+## The controls
+
+| | Left port | Right port | A USB gamepad |
 | --- | --- | --- | --- |
-| Direction | Arrows | W A S D | Its pad, or left stick |
-| A | X, or the space bar | H | The bottom or right button |
-| B | Z | G | The left or top button |
-| Select | Tab | R | View, or Back |
-| Start | Return | T | Menu, or Start |
+| Joystick | Arrows | W A S D | Its pad, or left stick |
+| Button (a 7800's right one) | X, or the space bar | H | The bottom or right button |
+| A 7800's left button | Z | G | The left or top button |
+| Reset | Return | | Menu, or Start |
+| Select | Tab | | View, or Back |
+| Keypad | 1 to 9, `-` 0 `=` | The number pad : 7 8 9 at the top, `.` 0 Enter at the bottom | |
 
-"Keys" in the menu changes the two players over, or turns the keys off. The first USB gamepad is player 1, and works as well as the keys. With "Players" at four, the third and fourth gamepads are the others.
+A 2600's joystick has one button, and any of them is it. "Keys" in the menu changes the two ports over, or turns the keys off. The first gamepad is the left port's.
 
-**The light gun is the mouse.** Move it and a cross appears, where the gun points. Any button is the trigger. Point off the picture for games that want you to shoot away from the screen.
+**It finds out what to plug in**, from a 2600 game's name or its program, or a 7800's header. If a game doesn't answer, look at "Left port" and "Right port" in the menu.
 
-**In an arcade game (VS. System), Select puts a coin in.** Then Start.
+| | |
+| --- | --- |
+| Paddles | The mouse, the arrow keys, or a gamepad's stick. There are two to a port, so a gamepad each is four players |
+| Driving controller | The mouse, or left and right |
+| Light gun | The mouse. A cross shows where it points, and any button is the trigger |
+| Trackball | The mouse |
+
+## The console's switches
+
+| | |
+| --- | --- |
+| F3 | Colour, or black and white. On a 7800 it is Pause : press it twice |
+| F5, F6 | The left and right difficulty : B is novice, A is expert |
 
 ## The emulator's own keys
 
@@ -55,26 +69,17 @@ If there isn't one in, it shows a list to choose from. After that Print Screen o
 | Print Screen | The menu |
 | Scroll Lock | The debugger |
 | Ctrl-Escape | Turn it off and on |
-| Ctrl-F1 | Its reset button |
-| Ctrl-F12 | Turbo |
+| Ctrl-F12 | Turbo : flat out, or normal again |
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `nes.cfg`, which is in `/nes` on the board.
+Arrow keys move and change, and Return chooses. What you choose is kept in `atari7800.cfg`, which is in `/atari-7800` on the board.
 
-- **Television** : NTSC is America's and Japan's, 60 pictures a second. PAL is Europe's, 50. Dendy is the Russian copy's. "Automatic" is as the cartridge says, but few old files do : [roms.md](roms.md).
-- **Pixels** : square, as wide as a television's (they were wider than they were high), or all the display.
-- **Top and bottom 8 rows** : most televisions hid them, and some games leave rubbish there.
-- **Sprites in a line** : a real one shows 8, and some games flicker because of it. "All" stops most of that. A few games hide things with the limit, and look wrong.
-- **Cartridge's own sound** : some Famicom cartridges had more sound in them. A NES didn't play it.
-- **Turbo** gives the processor all the time that there is.
+- **Television** : NTSC is America's, 60 pictures a second. PAL is Europe's, 50. SECAM is France's, and a 2600 has only 8 colours on it. "Auto" counts the lines that a 2600 game makes, and looks in a 7800 game's header.
+- **Pixels** : sharp, as wide as a television's, or all the display.
+- **Left port**, **Right port**, **Keys**, and the three switches.
+- **7800's own ROM** : if it is there, a 7800 game starts through it, with Atari's logo, as on a real one.
 - **Volume**, and **Speed**.
-
-## Saving
-
-A cartridge with a battery saves in a file beside it, `game.sav` for `game.nes`, about a second after the game has saved. Delete it to forget what is in it. With `-load`, it is on the storage.
-
-A game that uses passwords doesn't save.
 
 ## The debugger
 
@@ -86,25 +91,23 @@ Scroll Lock stops it, and shows the instructions, registers and memory. Its keys
 | F5 or Escape | Go on |
 | F7, F8 | One instruction, or over a `jsr` |
 | F9 | A breakpoint at the address at the top, or none |
-| F1 | Its reset button |
+| F1 | Turn it off and on |
 | F2 | Back to the PC |
 | 0 to 9, A to F | Type the address of the instructions. With Shift, of the memory |
 | Up, Down | The memory shown, a screenful back or on |
-| F3 | Memory that the processor can't see. Again : as it sees it |
-| F4, F6 | With F3, the page before, and after |
+| F3 | The cartridge's ROM. Again : what the processor sees |
+| F4, F6 | With F3, the 4K before, and after |
 | Tab | Hold it to see the game |
-
-Page 0 of F3 is the picture chip's memory, 1 its sprites, and from 2 the cartridge's program, 8K each.
 
 | | |
 | --- | --- |
-| `LN` `DT` | The line and the dot that the picture chip has got to. 0 to 239 are the picture |
-| `V` `T` | Its address, and the one being made |
-| `CM` | Its control and mask registers |
-| `PRG` | Which 8K of the program is at `8000`, `A000`, `C000` and `E000` |
-| `C0` `C4` | Which 1Ks of patterns it has, from 0 and from `1000` |
+| `LN` `CL` | The line, and the clock in it that the processor has got to : 228 in a line on a 2600, 454 on a 7800 |
 | `CY` | The processor's cycles since this frame began |
+| `P` `M` | On a 2600, where the two players and the two missiles are, across |
+| `TIM` `BNK` | The timer, the bank, and what board the cartridge has |
+| `DLL` `DL` `OF` | On a 7800, where MARIA is in the list of zones, this zone's objects, and how many lines it has left |
+| `CTL` `CHB` | Its control register, and where characters are |
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts games, presses buttons, points the gun, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts games, moves the controllers, sets the switches, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.

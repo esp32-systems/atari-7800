@@ -1,8 +1,8 @@
 # What could still be done
 
-- The gun's cross shows in games that have no gun, once the mouse has moved.
-- On the owner's gamepad, Start didn't start Mega Man 2. Return on the keyboard does.
-- The Famicom's disks.
-- The Arkanoid paddle, with the mouse.
-- What mapper 164's games save (a 93C66 chip).
-- Compare a wide sample of PAL games with something : there were few.
+- **It hasn't been on the board** : the speed, the picture, the sound, gamepads and the mouse.
+- Put it on GitHub, and make its first release. (The owner's.)
+- The ARM cartridges : DPC+, CDF and BUS. It is a second processor, and is worth having for the new games.
+- The CompuMate, 4A50, Souper and YM2151.
+- Keeping scores : the SaveKey and the High Score Cartridge.
+- Games with four paddles were only tried with one.

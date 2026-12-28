@@ -1,23 +1,31 @@
 # The chips
 
-## `cpu2a03`
+None of them knows about the machine. Time is in clocks that the machine chooses : a 2600's are the TIA's, 228 in a line, and a 7800's are twice as fast.
 
-A 6502 without decimal mode. `a03_execute.h` is the core, and is included by the machine that uses it, with macros for memory. Every cycle reads or writes something, in the right order, even those whose value isn't used, as a register may see them. All the undocumented opcodes are there.
+## `cpu6502`
 
-Time is `a03.cycle`. The machine says when an interrupt's line goes low, as a time, perhaps before it happens. The core looks at that at the end of an instruction's last but one cycle, as the chip does.
+A 6502 with decimal mode and all the undocumented opcodes. `c65_execute.h` is the core, and is included by the machine that uses it, with macros for memory. It is here three times : a 2600's, a 2600's with a cartridge that watches the bus, and a 7800's. Every cycle reads or writes something, in the right order, even those whose value isn't used, as a register or a bank may see them.
 
-`debugger` is its debugger. The machine gives it `DBGSetMachine()` : how to read memory, seven lines of its own, and reset. A line is names and values with a tab between each, `"LN\t%d\tDT\t%d"`. `DBGNewFrame()` says that a frame begins, for the cycles that it shows.
+`C65_DMA` is how it is stopped : at a time in `c65.dmaAt`. The 2600's WSYNC and MARIA both use it. Interrupts are times too.
 
-## `ppu2c02`
+Its `test` directory runs SingleStepTests. `debugger` is its debugger. The machine gives it `DBGSetMachine()` : how to read memory, seven lines of its own, and reset.
 
-It does nothing until something needs it : the processor uses a register, or the cartridge changes a bank. Then `PPURun()` brings it up to that time, to the dot. Mostly that is whole lines, which are quick. A line that is stopped in is done in pieces, by the same code.
+## `tia`
 
-So a game that changes nothing in the picture costs little, and one that changes something in the middle of a line is right to the dot.
+`tia.c` is the picture. It does nothing until something needs it, and then does it all up to that time. Each of the five moving objects is a counter that goes round in 160 clocks, as in a real one, and how far its drawing has got. An object is only brought up to date when something that matters to it is written, or at the end of a line. So a line in which nothing changes costs very little, and what a program does in the middle of one is right to the clock.
 
-## `apu2a03`
+Each object's pixels are a mask of 160 bits, so collisions are an "and". The colours are put on later, by the board's other core.
 
-`apu_timing.c` is what the processor can see : lengths, the interrupt and the samples' DMA. Nothing is counted : each has a time. `apu_sound.c` is what is heard. They are apart because the sound is made on the board's other core.
+`tia_sound.c` is the two voices, by their shift registers. `tia_palette.c` works out the colours, MARIA's too.
 
-## `ym2413`
+## `maria`
 
-The FM chip that one cartridge has a kind of (VRC7). From `msx-turbor`.
+`MARBuild()` does a line's DMA : it goes through the zone's objects, puts them in a buffer of cells, and says how long it took. `MARStartLine()` shows the one that was made in the line before, as the chip does. The six modes are only in how cells become pixels.
+
+## `riot6532`
+
+The ports and the timer. The timer is worked out from the time that it was set.
+
+## `pokey`
+
+From `atari-8-bit`. Only the sound and the random number are used here.
