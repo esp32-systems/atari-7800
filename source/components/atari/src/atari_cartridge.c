@@ -160,15 +160,18 @@ bool CARInsertData(const char *name,const uint8_t *data,int size) {
     if (size < 64) return _Fails("There is nothing in it");
     if (size > MOST_FILE) return _Fails("It is too big to be a cartridge");
     CARTRIDGE c = { .isIn = true,.region = REGION_NTSC };
+    const bool isHeader = size > HEADER && memcmp(data + 1,"ATARI7800",9) == 0;
+    const int extra = isHeader ? HEADER : 0;
+    size -= extra;
     int whole = (size + 0xFF) & ~0xFF;                                              // Some have a few bytes too few,
     if (size < 256) whole = size;
     if (size > 0x800 && (size & 0xFFF) >= 1 && (size & 0xFFF) <= 8) whole = size & ~0xFFF; // or too many
+    size += extra;whole += extra;
     uint8_t *copy = _Allocate(whole);
     if (copy == NULL) return _Fails("There is no memory for it");
     memcpy(copy,data,(size < whole) ? size : whole);
     c.data = copy;c.size = whole;
     c.check = _Check(data,size);
-    const bool isHeader = size > HEADER && memcmp(data + 1,"ATARI7800",9) == 0;
     _RegionOf(&c,name);
     const CARTRIDGE kept = c;
     const bool ok = (isHeader || _Is7800(copy,whole)) ? _Read7800(&c,copy,whole) : _Read2600(&c,name);

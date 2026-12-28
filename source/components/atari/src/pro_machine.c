@@ -71,6 +71,7 @@ static uint8_t vblank;                                                          
 #define IS_ON()         ((maria.reg[MAR_CTRL] & 0x60) == 0x40)
 
 static inline bool _HasDMA(void) { return line < lines - DARK_LINES; }
+static inline bool _IsBlank(void) { return line >= lines - DARK_LINES - 1 && line < lines - 1; } // (A line's DMA is in the one before it.)
 
 /**
  * @brief      This line's DMA.
@@ -202,10 +203,10 @@ static uint8_t KEEPINRAM(_SlowRead)(uint32_t a) {
         const uint8_t in[2] = { PADDirections(),PADSwitches() };
         return RIORead(&riot,a & 0x1F,c65.cycle,in);
     }
+    if (a & 0xC0) return ram[0x800 + (a & 0x1FF)];
     a &= 0xFF;
     if (a < 0x20) { c65.cycle += SLOW;return _ReadTIA(a & 15); }
-    if (a >= 0x40) return ram[0x800 + a];                                           // (Only for pages 2 and 3)
-    if (a == MAR_MSTAT) { _LinesTo(c65.cycle);return _HasDMA() ? 0 : 0x80; }
+    if (a == MAR_MSTAT) { _LinesTo(c65.cycle);return _IsBlank() ? 0x80 : 0; }
     return c65.bus;
 }
 
@@ -213,11 +214,12 @@ static void KEEPINRAM(_SlowWrite)(uint32_t a,uint8_t d) {
     if (a >= 0x1000 || (a >= 0x400 && !(a >= 0x480 && a < 0x500))) { PBKWrite(a,d);return; }
     if (a >= 0x480) { c65.cycle += SLOW;riotRAM[a & 0x7F] = d;return; }
     if (a >= 0x280 && a < 0x300) { c65.cycle += SLOW;RIOWrite(&riot,a & 0x1F,d,c65.cycle);return; }
+    if (a & 0xC0) { ram[0x800 + (a & 0x1FF)] = d;return; }
     a &= 0xFF;
     if (a < 0x20) { c65.cycle += SLOW;_WriteLow(a,d);return; }
-    if (a >= 0x40) { ram[0x800 + a] = d;return; }
-    _LinesTo(c65.cycle + CYCLE);
+    _LinesTo(c65.cycle);
     if (a == MAR_WSYNC) { isWaiting = true;waitTo = lineAt + MAR_LINE;c65.dmaAt = c65.cycle;C65Refresh();return; }
+    _LinesTo(c65.cycle + CYCLE);
     MARWrite(a,d,(int)(c65.cycle + CYCLE - lineAt));
 }
 
@@ -247,7 +249,7 @@ static uint8_t _Peek(uint16_t a) {
     const uint8_t *p = proRead[a >> 8];
     if (p != NULL) return p[a & 0xFF];
     if (a >= 0x480 && a < 0x500) return riotRAM[a & 0x7F];
-    if ((a & 0xFF) >= 0x20 && a < 0x40) return (a == MAR_MSTAT) ? (_HasDMA() ? 0 : 0x80) : maria.reg[a];
+    if ((a & 0xFF) >= 0x20 && a < 0x40) return (a == MAR_MSTAT) ? (_IsBlank() ? 0x80 : 0) : maria.reg[a];
     if (a == 0x280) return PADDirections();
     if (a == 0x282) return PADSwitches();
     if (a == 0x284) return RIOTimer(&riot,c65.cycle);
