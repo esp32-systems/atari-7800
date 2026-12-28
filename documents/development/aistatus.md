@@ -20,6 +20,6 @@ For whoever picks this up. Read it first, then `plans.md`.
 
 - `../components/atari.md` has the machines' own.
 - A wrong `.a78` header is put right by `_Mend()` in `atari_cartridge.c`, so a header that you change by hand may be ignored.
-- What a 2600 file needs is guessed in `vcs_known.c`, from its name, then its program. A new guess can break other files : run the owner's again, and compare the pictures with those from before.
+- What a 2600 file needs is guessed in `vcs_known.c`, from its name, then its program. A new guess can break other files : run the owner's again, and compare the pictures with those from before (`disks/pics` on the owner's PC, if it is still there).
 - Cutting a file whose two halves are the same breaks Acid Drop. Only 4K repeated is cut.
 - `-press` : `t` is select and `s` is reset.
