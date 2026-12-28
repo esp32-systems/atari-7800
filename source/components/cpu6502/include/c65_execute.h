@@ -421,7 +421,7 @@ C65_JUMPTABLE KEEPINRAM(void C65_RUN(void)) {
             case 0x6B:  NEXT();m = t;ARR;break;
             case 0xCB:  NEXT();m = a & x;CMP(m,t);x = (m - t) & 0xFF;break;         // AXS
             case 0xEB:  NEXT();SBC(t);break;
-            case 0xAB:  NEXT();a = x = t;NZ(a);break;                               // LAX #n and XAA depend on the chip. (This is what
+            case 0xAB:  NEXT();a = x = (a | 0xEE) & t;NZ(a);break;                 // LAX #n and XAA depend on the chip. (This is what
             case 0x8B:  NEXT();a = (a | 0xEE) & x & t;NZ(a);break;                  // most chips do.)
             case 0xBB:  EA_ABY;a = x = s = s & RD(ea);NZ(a);break;                  // LAS
             case 0x9C:  BASE_ABS;STORE_HIGH(y,x);break;                             // SHY

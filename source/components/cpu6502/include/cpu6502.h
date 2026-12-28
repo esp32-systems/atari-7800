@@ -9,7 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      The core is c65_execute.h. A machine includes it, and there can be several, but only one is running : c65.run and c65.reset.
+//      The core is c65_execute.h. A machine includes it, and there can be several, but only one is running : c65.run.
 //
 //      A time is a count of the machine's own units, c65.step in a cycle, in 32 bits, so it goes round. Two are compared by their
 //      difference, which is right if they are less than half of that apart : C65_FAR is what is so far away that it is never.
