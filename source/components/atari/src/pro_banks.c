@@ -12,7 +12,7 @@
 //      The header of a .a78 file says what is in it. The kinds are :
 //
 //          Linear          Up to 48K, against the top of memory
-//          SuperGame       16K banks. The last is at C000, and writing to 8000-BFFF chooses the one at 8000. There may be RAM or ROM, or bank 6, at 4000
+//          SuperGame       16K banks. The last is at C000, and writing to 8000-BFFF chooses the one at 8000. There may be RAM or ROM at 4000, or else it is the last but one
 //          Activision      16K at A000, chosen by writing to FF80-FF87. The rest is 8K pieces of the last two banks
 //          Absolute        16K at 4000, chosen by writing 1 or 2 to 8000, and 32K
 //          Banksets        Two of either of the first two : MARIA reads the second one
@@ -63,7 +63,7 @@ void PBKReset(void) {
     } else if (board & PRO_ABSOLUTE) { banks = 2;_Show(0x8000,2 * BANK,size - 2 * BANK);_Choose(0); }
     else if (board & PRO_SUPERGAME) {
         if ((board & PRO_ROM_4000) || (size % (8 * BANK) == BANK && size > 8 * BANK)) { fixed = BANK;banks--;_Show(0x4000,BANK,0); }
-        if (board & PRO_BANK6_4000) _Show(0x4000,BANK,size - 2 * BANK);
+        else if (size >= 2 * BANK) _Show(0x4000,BANK,size - 2 * BANK);              // (Whether the header says so or not)
         _Show(0xC000,BANK,size - BANK);
         _Choose(0);
     } else {

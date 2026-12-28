@@ -71,7 +71,7 @@ static uint8_t vblank;                                                          
 #define IS_ON()         ((maria.reg[MAR_CTRL] & 0x60) == 0x40)
 
 static inline bool _HasDMA(void) { return line < lines - DARK_LINES; }
-static inline bool _IsBlank(void) { return line >= lines - DARK_LINES - 1 && line < lines - 1; } // (A line's DMA is in the one before it.)
+static inline bool _IsBlank(void) { return line >= lines - DARK_LINES - 2 && line < lines - 1; } // (MSTAT. It is a line or two ahead of the DMA.)
 
 /**
  * @brief      This line's DMA.
@@ -286,6 +286,7 @@ static void _Start(void) {
     for (int i = 0;i < 256;i++) { proRead[i] = marRead[i] = NULL;proWrite[i] = NULL; }
     for (int i = 0;i < 16;i++) marRead[0x18 + i] = proRead[0x18 + i] = proWrite[0x18 + i] = ram + i * 256;
     for (int i = 0;i < 8;i++) marRead[0x28 + i] = proRead[0x28 + i] = proWrite[0x28 + i] = ram + 0x800 + i * 256;
+    marRead[0] = ram + 0x800;marRead[1] = ram + 0x900;                              // (MARIA sees RAM there.)
     if (MCHGetStart()) _ReadROM(); else { free(rom);rom = NULL; }
     inptctrl = (rom != NULL) ? 0 : INPT_LOCK | INPT_MARIA | INPT_CART;
     _MapROM();

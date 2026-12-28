@@ -40,7 +40,7 @@ void TIAMakePalette(int kind,uint8_t colours[256][3]) {
         if (kind == TIA_SECAM) { for (int i = 0;i < 3;i++) colours[c][i] = secam[n] >> (16 - i * 8);continue; }
         const float angle = _Angle(kind,c >> 4),*level = levels[angle >= 0.0f],next = (n == 7) ? level[7] + 0.06f : level[n + 1];
         const float y = (c & 1) ? (level[n] + next) / 2 : level[n];               // (Only MARIA has bit 0.)
-        const float size = (angle < 0.0f) ? 0.0f : SATURATION - 0.13f * y;
+        const float size = (angle < 0.0f) ? 0.0f : SATURATION - 0.06f * y;
         const float u = size * cosf(angle * 3.14159265f / 180.0f),v = size * sinf(angle * 3.14159265f / 180.0f);
         colours[c][0] = _Byte(y + v / 0.877f);
         colours[c][1] = _Byte(y - 0.395f * u - 0.581f * v);
