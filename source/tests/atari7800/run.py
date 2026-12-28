@@ -325,6 +325,20 @@ def Boards7(work):
         Check("Board 7800 : " + name,tuple(r.memory[0x80:0x83]) == want,r.memory[0x80:0x83].hex())
     r = Run(work,Cartridge7("lda #3 : sta $ff83 : lda $a000 : sta $80",b"",8,0x100,isTurned = True),10,name = "t.a78")
     Check("Board 7800 : Activision",r.memory[0x80] == 3,hex(r.memory[0x80]))
+    #       Headers that are wrong, which it puts right
+    turned = Cartridge7("lda #3 : sta $ff83 : lda $a000 : sta $80",b"",8,2,isTurned = True)
+    r = Run(work,turned,10,name = "t.a78")
+    Check("Header : Activision's, that says SuperGame",r.memory[0x80] == 3 and "board Activision" in r.report,r.report)
+    nine = Cartridge7("lda #3 : sta $8000" + see,b"",9,0x0A)
+    r = Run(work,nine[:128] + nine[128 + 0x4000:] + nine[128:128 + 0x3ff0] + bytes(16),10,name = "t.a78")
+    Check("Header : its first bank last",tuple(r.memory[0x80:0x83]) == (0,4,8),r.memory[0x80:0x83].hex())
+    two = Cartridge7("lda #$5a : sta $80",b"",2)
+    for name,data in (("two of them",two[:128] + two),("two, one empty",two[:128] + bytes(128) + two[128:]),("none in it",bytes(128) + two[128:-8] + b"\xff\x83" + two[-6:]),("128 bytes too many",two + b"\xff" * 128),
+                      ("16K of nothing at the end",two + bytes(0x4000)),("18 bytes gone at the start",two[:128] + two[128 + 18:])):
+        r = Run(work,data,10,name = "t.a78")
+        Check("Header : " + name,r.memory[0x80] == 0x5A and "7800" in r.report,r.report)
+    r = Run(work,Cartridge7("lda $2800 : sta $80 : lda #$77 : sta $2000 : lda $2800 : sta $81",b""),10,name = "t.a78")
+    Check("7800 : its RAM isn't at $2800 too",r.memory[0x81] != 0x77,r.memory[0x80:0x82].hex())
     pokey = "lda #3 : sta $400f : lda #0 : sta $4008 : lda #{0} : sta $4000 : lda #$af : sta $4001 : lda $400a : sta $80 : nop : lda $400a : sta $81"
     r = Run(work,Cartridge7(pokey.format(100),b"",2,1),90,name = "t.a78")
     want = COLOUR / 2 / 28 / 2 / 101

@@ -114,6 +114,39 @@ static int _PortOf(int kind,bool isLeft) {
     return (port == PORT_NOTHING) ? PORT_JOYSTICK : port;                           // (Old headers don't say.)
 }
 
+/**
+ * @brief      Whether there could be a reset vector before a place in it
+ */
+static bool _Starts(const CARTRIDGE *c,int end) {
+    const int entry = c->data[end - 4] | (c->data[end - 3] << 8);
+    return entry >= 0x4000 && entry < 0xFFF0;
+}
+
+static void _Reverse(uint8_t *d,int count) { for (int i = 0,j = count - 1;i < j;i++,j--) { const uint8_t t = d[i];d[i] = d[j];d[j] = t; } }
+
+/**
+ * @brief      Many files have a header that is wrong. This puts right what the program itself shows to be : where its vectors are.
+ */
+static void _Mend(CARTRIDGE *c) {
+    static const uint32_t withRAM[] = { 0x65C6DF3F,0x8981B531,0x3B1F2F47 };                              // Summer Games, Winter Games and Impossible Mission, which have some at 4000
+    const int choosing = PRO_SUPERGAME | PRO_ACTIVISION | PRO_ABSOLUTE;
+    const int size = c->size;
+    if (size == 9 * 0x4000 && !_Starts(c,size) && _Starts(c,size - 0x4000)) {       // Its first bank is at the end. (The Cuttle Cart 2 wants that.)
+        _Reverse(c->data,size - 0x4000);_Reverse(c->data + size - 0x4000,0x4000);_Reverse(c->data,size);
+    }
+    if (size == 0x10000 && (c->board & PRO_ABSOLUTE)) c->board &= ~(PRO_ACTIVISION | PRO_SUPERGAME);
+    if (size == 0x20000 && !(c->board & PRO_BANKSETS)) {
+        if (_Starts(c,size) && (c->board & PRO_ACTIVISION) && (c->board & PRO_SUPERGAME)) c->board = PRO_SUPERGAME | PRO_RAM_4000; // (Impossible Mission)
+        else if (!_Starts(c,size) && _Starts(c,size - 0x2000)) c->board = (c->board & ~choosing) | PRO_ACTIVISION;
+        const uint32_t check = _Check(c->data,size);
+        for (int i = 0;i < 3;i++) if (check == withRAM[i]) c->board |= PRO_RAM_4000;
+    }
+    if (!(c->board & choosing) && (size == 0x8000 || size == 0xC000) && !_Starts(c,size) && _Starts(c,size - 0x4000)) {
+        const uint8_t *last = c->data + size - 0x4000;                              // 16K of nothing after it
+        if (memcmp(last,last + 1,0x3FFF) == 0) c->size -= 0x4000;
+    }
+}
+
 static bool _Read7800(CARTRIDGE *c,const uint8_t *data,int size) {
     c->system = SYSTEM_7800;c->isRegionKnown = true;
     c->ports[0] = c->ports[1] = PORT_JOYSTICK;
@@ -125,6 +158,7 @@ static bool _Read7800(CARTRIDGE *c,const uint8_t *data,int size) {
         c->ports[0] = _PortOf(data[55],true);c->ports[1] = _PortOf(data[56],false);
         c->data += HEADER;c->size = size -= HEADER;
         if ((c->board & 0x00FF) == 0xFF) c->board = 0;
+        _Mend(c);size = c->size;
     } else c->board = 0;
     if (c->board & (PRO_SOUPER | PRO_YM2151)) return _Fails((c->board & PRO_SOUPER) ? "The Souper board isn't done" : "Its sound chip (YM2151) isn't done, so it wouldn't be heard");
     if (size > 0xC000 && !(c->board & (PRO_SUPERGAME | PRO_ACTIVISION | PRO_ABSOLUTE | PRO_BANKSETS))) c->board |= (size == 0x10000) ? PRO_ABSOLUTE : PRO_SUPERGAME;
@@ -134,7 +168,7 @@ static bool _Read7800(CARTRIDGE *c,const uint8_t *data,int size) {
 
 static bool _Read2600(CARTRIDGE *c,const char *name) {
     c->system = SYSTEM_2600;
-    while (c->size > 0x1000 && c->size % 0x1000 == 0 && memcmp(c->data,c->data + c->size / 2,c->size / 2) == 0) c->size /= 2; // It was read twice over.
+    if (c->size > 0x1000 && c->size % 0x1000 == 0 && memcmp(c->data,c->data + 0x1000,c->size - 0x1000) == 0) c->size = 0x1000; // The same 4K, several times
     c->board = VCSGuessBoard(c->data,c->size);
     if (c->board < 0) return _Fails(vcsWhy);
     VCSGuessPorts(name,c->data,c->size,c->ports);
@@ -168,12 +202,21 @@ bool CARInsertData(const char *name,const uint8_t *data,int size) {
     int whole = (size + 0xFF) & ~0xFF;                                              // Some have a few bytes too few,
     if (size < 256) whole = size;
     if (size > 0x800 && (size & 0xFFF) >= 1 && (size & 0xFFF) <= 8) whole = size & ~0xFFF; // or too many
-    size += extra;whole += extra;
+    int spare = 0;
+    if (isHeader && size > 0x1000 && size % 0x1000 == HEADER) {                     // 128 too many. They are at the end if its vectors are before them (that
+        size -= HEADER;whole = size;                                                // for interrupts is at F000 or above), or else it has two headers.
+        const uint8_t *end = data + extra + size;
+        if (end[-3] < 0x40 || end[-1] < 0x40 || (end[-3] == 0xFF && end[-4] == 0xFF)) spare = HEADER;
+    }
+    const bool isLate = isHeader && size < whole && size > 0x1000 && data[extra + size - 3] >= 0x40 && data[extra + size - 3] != 0xFF; // Its start is what is missing.
+    whole += extra;
     uint8_t *copy = _Allocate(whole);
     if (copy == NULL) return _Fails("There is no memory for it");
-    memcpy(copy,data,(size < whole) ? size : whole);
+    memcpy(copy,data,extra);
+    if (isLate) memcpy(copy + whole - size,data + extra,size);
+    else memcpy(copy + extra,data + extra + spare,(size < whole - extra) ? size : whole - extra);
     c.data = copy;c.size = whole;
-    c.check = _Check(data,size);
+    c.check = _Check(data,size + extra + spare);
     _RegionOf(&c,name);
     const CARTRIDGE kept = c;
     const bool ok = (isHeader || _Is7800(copy,whole)) ? _Read7800(&c,copy,whole) : _Read2600(&c,name);
