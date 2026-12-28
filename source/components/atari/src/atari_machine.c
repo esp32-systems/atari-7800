@@ -29,7 +29,7 @@
 #define PAL_LINES       (285)                                                       // More than this, and it is for PAL
 
 static int kind = SYSTEM_2600,region = REGION_NTSC;
-static int wantedSystem = SYSTEMS,wantedRegion = REGIONS;
+static int wantedRegion = REGIONS;
 static bool isStartWanted = true,isSkipped = false,isToPower = false;
 static const MACHINE *machine = &vcsMachine;
 static bool isShown = false,isDone = false;
@@ -100,7 +100,12 @@ void MCHPower(void) {
     _Keep();
     if (cartridge.check != check) { check = cartridge.check;isSkipped = false; }    // (Another one : ask the ROM again.)
     isToPower = false;
-    kind = cartridge.isIn ? cartridge.system : SYSTEM_2600;
+    if (!cartridge.isIn) {
+        cartridge.system = SYSTEM_2600;cartridge.region = (wantedRegion != REGIONS) ? wantedRegion : REGION_NTSC;
+        if (MCHGetStart() && PROHasGame(cartridge.region)) cartridge.system = SYSTEM_7800;
+        else if (MCHGetStart() && wantedRegion == REGIONS && PROHasGame(REGION_PAL)) { cartridge.system = SYSTEM_7800;cartridge.region = REGION_PAL; }
+    }
+    kind = cartridge.system;
     machine = (kind == SYSTEM_7800) ? &proMachine : &vcsMachine;
     if (cartridge.isIn && kind == SYSTEM_2600 && !cartridge.isRegionKnown) _Measure();
     region = (wantedRegion != REGIONS) ? wantedRegion : cartridge.region;
@@ -117,10 +122,8 @@ void MCHPower(void) {
     #endif
 }
 
-int MCHGetSystem(void) { return wantedSystem; }
-void MCHSetSystem(int n) { wantedSystem = n; }
 int MCHGetRegion(void) { return wantedRegion; }
-void MCHSetRegion(int n) { if (n != wantedRegion) { wantedRegion = n;if (cartridge.isIn) MCHPower(); } }
+void MCHSetRegion(int n) { if (n != wantedRegion) { wantedRegion = n;if (cartRAM != NULL) MCHPower(); } }
 int MCHGetStart(void) { return isStartWanted && !isSkipped; }
 void MCHSetStart(int on) { isStartWanted = on != 0; }
 
@@ -144,7 +147,7 @@ bool MCHInitialise(void) {
 void KEEPINRAM(MCHRunFrame)(bool draw) {
     isShown = draw;
     PADUpdate();
-    if (cartridge.isIn) {
+    if (cartridge.isIn || kind == SYSTEM_7800) {
         isDone = false;
         #ifdef CPU_DEBUGGER
         while (!isDone && !isToPower && DBGExecute()) { }

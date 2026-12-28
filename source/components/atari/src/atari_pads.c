@@ -54,6 +54,9 @@ static const char *const portNames[PORTS + 1] = { "Nothing","Joystick","Paddles"
 #define POT_MOST        (330 * TIA_LINE)                                            // and to the left
 #define DRIVE_FRAMES    (3)                                                         // Between its steps, with a key held
 #define DRIVE_MOUSE     (24)
+#define BALL_STEP       (8)                                                         // As if the mouse had moved so far, in a frame
+#define BALL_MOST       (16)                                                        // Changes in a frame. More would be missed.
+#define AIM_STEP        (3)
 
 static int layout = 0;
 static uint8_t pads[PAD_PLAYERS],held[PAD_PLAYERS],buttons[PAD_PLAYERS];            // From gamepads, from control.py, and all of them
@@ -65,11 +68,14 @@ static bool isSelect,isReset,wasGrey;
 static int turn[PAD_PLAYERS] = { TURN / 2,TURN / 2,TURN / 2,TURN / 2 };             // Paddles
 static int lastStick[PAD_PLAYERS];
 static int drive[2],driveWait[2];                                                   // Driving controllers' counts
-static int ballX,ballY;                                                             // The trackball's
+static int ballX,ballY,byX,byY;                                                     // The trackball's, at the start of this frame, and how far it goes in it
+static bool isBallLeft,isBallUp;
+static uint32_t updatedAt;
 static int mouseMoved,mouseMovedY,mouseButtons;
 static int aimX = -1,aimY = -1;
 static bool isPulled;
 static uint8_t directions = 0xFF;
+static bool isRolling = false;
 
 void PADReset(void) { mouseMoved = mouseMovedY = 0; }
 void PADSetGamepad(int n,uint8_t b,int x,int y) { pads[n & 3] = b;stickX[n & 3] = x; }
@@ -120,7 +126,7 @@ static void _TurnWheel(int port) {
 /**
  * @brief      A port's four lines, as the low 4 bits : right, left, down, up
  */
-static uint8_t _Lines(int port) {
+static uint8_t KEEPINRAM(_Lines)(int port) {
     static const uint8_t gray[4] = { 3,1,0,2 };
     const uint8_t b = buttons[port];
     switch (PADPort(port)) {
@@ -130,15 +136,39 @@ static uint8_t _Lines(int port) {
             return 15 & ~((one ? 8 : 0) | (two ? 4 : 0));
         }
         case PORT_DRIVING:      return 12 | gray[drive[port] & 3];
-        case PORT_GUN:          return isPulled ? 14 : 15;
-        case PORT_TRACKBALL: {
-            static bool isLeft = false,isUp = false;
-            if (mouseMoved != 0) isLeft = mouseMoved < 0;
-            if (mouseMovedY != 0) isUp = mouseMovedY < 0;
-            return (isLeft ? 0 : 1) | ((ballX & 1) << 1) | (isUp ? 4 : 0) | ((ballY & 1) << 3);
+        case PORT_GUN:          return (isPulled || (b & PAD_A)) ? 14 : 15;
+        case PORT_TRACKBALL: {                                                      // Games look at it many times in a frame, and count the changes.
+            const uint32_t frame = MCHRate() / 60,since = c65.cycle - updatedAt,part = (since < frame) ? since * 16 / frame : 16;
+            const int x = ballX + byX * (int)part / 16,y = ballY + byY * (int)part / 16;
+            return (isBallLeft ? 0 : 1) | ((x & 1) << 1) | (isBallUp ? 0 : 4) | ((y & 1) << 3);
         }
     }
     return 15;
+}
+
+static void _RollBall(void) {
+    int x = 0,y = 0;
+    for (int port = 0;port < 2;port++) if (PADPort(port) == PORT_TRACKBALL) {
+        const uint8_t b = buttons[port];
+        x += ((b & PAD_RIGHT) ? BALL_STEP : 0) - ((b & PAD_LEFT) ? BALL_STEP : 0);y += ((b & PAD_DOWN) ? BALL_STEP : 0) - ((b & PAD_UP) ? BALL_STEP : 0);
+    }
+    x += mouseMoved;y += mouseMovedY;
+    if (x != 0) isBallLeft = x < 0;
+    if (y != 0) isBallUp = y < 0;
+    ballX += byX;ballY += byY;
+    byX = (abs(x) + 1) / 2;byY = (abs(y) + 1) / 2;
+    if (byX > BALL_MOST) byX = BALL_MOST;
+    if (byY > BALL_MOST) byY = BALL_MOST;
+}
+
+/**
+ * @brief      The gun can be pointed with a stick too.
+ */
+static void _MoveAim(uint8_t b) {
+    if (!(b & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN))) return;
+    if (aimX < 0) { aimX = MCH_WIDTH / 2;aimY = MCH_ROWS / 2; }
+    aimX += ((b & PAD_RIGHT) ? AIM_STEP : 0) - ((b & PAD_LEFT) ? AIM_STEP : 0);aimY += ((b & PAD_DOWN) ? AIM_STEP : 0) - ((b & PAD_UP) ? AIM_STEP : 0);
+    aimX = (aimX < 0) ? 0 : (aimX >= MCH_WIDTH) ? MCH_WIDTH - 1 : aimX;aimY = (aimY < 0) ? 0 : (aimY >= MCH_ROWS) ? MCH_ROWS - 1 : aimY;
 }
 
 void PADUpdate(void) {
@@ -156,13 +186,16 @@ void PADUpdate(void) {
         if (PADPort(port) == PORT_KEYPAD) for (int i = 0;i < 12;i++) if (KBDIsUSBKeyDown(keypads[port][i])) padKeys[port] |= 1 << i;
         if (PADPort(port) == PORT_PADDLES) { _TurnPaddle(port * 2);_TurnPaddle(port * 2 + 1); }
         if (PADPort(port) == PORT_DRIVING) _TurnWheel(port);
+        if (PADPort(port) == PORT_GUN) _MoveAim(buttons[port]);
     }
-    ballX += abs(mouseMoved) / 2;ballY += abs(mouseMovedY) / 2;
+    _RollBall();
+    updatedAt = c65.cycle;
+    isRolling = PADPort(0) == PORT_TRACKBALL || PADPort(1) == PORT_TRACKBALL;
     directions = (_Lines(0) << 4) | _Lines(1);
     mouseMoved = mouseMovedY = 0;
 }
 
-uint8_t KEEPINRAM(PADDirections)(void) { return directions; }
+uint8_t KEEPINRAM(PADDirections)(void) { return isRolling ? (_Lines(0) << 4) | _Lines(1) : directions; }
 
 uint8_t KEEPINRAM(PADSwitches)(void) {
     return 0x34 | (isReset ? 0 : 1) | (isSelect ? 0 : 2) | ((switches & SWITCH_GREY) ? 0 : 8) | ((switches & SWITCH_LEFT) ? 0x40 : 0) | ((switches & SWITCH_RIGHT) ? 0x80 : 0);

@@ -130,6 +130,7 @@ int VCSGuessBoard(const uint8_t *data,int size) {
 // *******************************************************************************************
 
 static const struct { const char *name;uint8_t left,right; } known[] = {
+    { "trackball",PORT_TRACKBALL,PORT_JOYSTICK },{ "trakball",PORT_TRACKBALL,PORT_JOYSTICK },{ "trak-ball",PORT_TRACKBALL,PORT_JOYSTICK },{ "cx-22",PORT_TRACKBALL,PORT_JOYSTICK },
     { "breakout",PORT_PADDLES,PORT_PADDLES },{ "warlords",PORT_PADDLES,PORT_PADDLES },{ "kaboom",PORT_PADDLES,PORT_PADDLES },
     { "circus atari",PORT_PADDLES,PORT_PADDLES },{ "night driver",PORT_PADDLES,PORT_PADDLES },{ "video olympics",PORT_PADDLES,PORT_PADDLES },
     { "pong sports",PORT_PADDLES,PORT_PADDLES },{ "street racer",PORT_PADDLES,PORT_PADDLES },{ "speedway ii",PORT_PADDLES,PORT_PADDLES },
@@ -146,7 +147,7 @@ static const struct { const char *name;uint8_t left,right; } known[] = {
     { "a game of concentration",PORT_KEYPAD,PORT_KEYPAD },{ "concentration",PORT_KEYPAD,PORT_KEYPAD },{ "mathgranprix",PORT_JOYSTICK,PORT_JOYSTICK },
     { "alpha beam",PORT_KEYPAD,PORT_KEYPAD },{ "big bird",PORT_KEYPAD,PORT_KEYPAD },{ "cookie monster",PORT_KEYPAD,PORT_KEYPAD },
     { "grover's music",PORT_KEYPAD,PORT_KEYPAD },{ "oscar's trash",PORT_KEYPAD,PORT_KEYPAD },{ "magicard",PORT_KEYPAD,PORT_KEYPAD },
-    { "star raiders",PORT_JOYSTICK,PORT_KEYPAD },{ "sentinel",PORT_JOYSTICK,PORT_JOYSTICK },
+    { "star raiders",PORT_JOYSTICK,PORT_KEYPAD },{ "minigolf",PORT_JOYSTICK,PORT_JOYSTICK },{ "miniature golf",PORT_JOYSTICK,PORT_JOYSTICK },{ "sentinel",PORT_GUN,PORT_JOYSTICK },
     { "shooting arcade",PORT_GUN,PORT_JOYSTICK },{ "bobby is going home",PORT_JOYSTICK,PORT_JOYSTICK }
 };
 

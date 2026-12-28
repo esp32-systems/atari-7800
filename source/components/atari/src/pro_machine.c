@@ -162,14 +162,20 @@ static void _MapROM(void) {
 static bool _IsTwoButton(int port) { const uint8_t bit = (port == 0) ? 4 : 16;return (riot.direction[1] & bit) && !(riot.out[1] & bit); }
 
 /**
- * @brief      The light gun sees the picture for a few lines, where it points.
+ * @brief      The light gun sees a patch of the picture around where it points, a little late. The games allow for both : these are what makes
+ *             Crossbow's mark, and Barnyard Blaster's bottles, be where the cross is.
  */
+#define GUN_LATE        (60)
+#define GUN_WIDTH       (40)
+#define GUN_LINES       (15)                                                        // Above and below
+
 static bool _IsLit(void) {
     int16_t x,y;
     PADCross(&x,&y);
     if (x < 0) return false;
-    const int row = line - firstRow,at = (int)(c65.cycle - lineAt) - MAR_PICTURE_AT;
-    return row >= y - 3 && row <= y + 3 && at >= x && at < x + 40;
+    int row = line - firstRow,at = (int)(c65.cycle - lineAt) - MAR_PICTURE_AT;
+    if (at < x + GUN_LATE + GUN_WIDTH - MAR_LINE) { at += MAR_LINE;row--; }         // It is so late that it is in the next line.
+    return row >= y - GUN_LINES && row <= y + GUN_LINES && at >= x + GUN_LATE && at < x + GUN_LATE + GUN_WIDTH;
 }
 
 static uint8_t KEEPINRAM(_ReadTIA)(int reg) {
@@ -271,13 +277,18 @@ static void _Lines(int n,char *buffer) {
     if (n > 4) PBKLines(n - 5,buffer);
 }
 
-static void _ReadROM(void) {
+static void _ReadROM(int region) {
     static const char *const ntsc[] = { "7800.u7","c300558-001a.u7","7800 BIOS (U).rom",NULL },*const pal[] = { "c300558-001b.u7","7800 BIOS (E).rom",NULL };
     if (rom != NULL) free(rom);
-    rom = CARReadROM(MCHRegion() == REGION_PAL ? pal : ntsc,&romSize);
+    rom = CARReadROM(region == REGION_PAL ? pal : ntsc + !cartridge.isIn,&romSize); // (The first has no game in it.)
     if (rom != NULL && romSize != 0x1000 && romSize != 0x4000) { free(rom);rom = NULL; }
     proHasROM = rom != NULL;
 }
+
+/**
+ * @brief      Some consoles have a game of their own, for when there is no cartridge.
+ */
+bool PROHasGame(int region) { _ReadROM(region);return rom != NULL && romSize == 0x4000; }
 
 static void _Start(void) {
     c65.step = CYCLE;
@@ -287,7 +298,7 @@ static void _Start(void) {
     for (int i = 0;i < 256;i++) { proRead[i] = marRead[i] = NULL;proWrite[i] = NULL; }
     for (int i = 0;i < 16;i++) marRead[0x18 + i] = proRead[0x18 + i] = proWrite[0x18 + i] = ram + i * 256; // (Some say that it is at 0x2800 again. Robbo writes there, and stops if it is.)
     marRead[0] = ram + 0x800;marRead[1] = ram + 0x900;                              // (MARIA sees RAM there.)
-    if (MCHGetStart()) _ReadROM(); else { free(rom);rom = NULL; }
+    if (MCHGetStart()) _ReadROM(MCHRegion()); else { free(rom);rom = NULL; }
     inptctrl = (rom != NULL) ? 0 : INPT_LOCK | INPT_MARIA | INPT_CART;
     _MapROM();
     c65.nmiAt = c65.irqAt = c65.cycle + C65_FAR;

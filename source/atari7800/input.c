@@ -18,7 +18,8 @@
 //      or right button is the 7800's right one (the 2600 has only one, and it is any of them). The mouse is a paddle, a driving controller or the gun.
 //
 //      -press is for tests : "60:s 70:- 100:ra/l" holds player 1's Reset from frame 60 to 70, then right and the button from frame 100,
-//      when player 2 has left. The letters are a b t (select) s (reset) u d l r, 0 to 9 * # on a keypad, and < = > for a paddle's left, middle and right.
+//      when player 2 has left. The letters are a b t (select) s (reset) u d l r, 0 to 9 * # on a keypad, < = > for a paddle's left, middle and right, and
+//      @100,60 to point the gun, which a pulls.
 //
 
 #include <stdlib.h>
@@ -54,7 +55,7 @@ bool INPStartFile(const char *name) {
 }
 
 static const char keypad[] = "123456789*0#";
-#define LETTERS         "abtsudlr0123456789*#<=>/-"
+#define LETTERS         "abtsudlr0123456789*#<=>/-@,"
 static const char letters[] = "abtsudlr";                                           // PAD_xxx, from bit 0
 
 bool INPSetPresses(const char *text) {
@@ -76,6 +77,11 @@ void INPFrame(uint32_t frame) {
         int n = 0;
         for (p++;*p != '\0' && *p != ' ';p++) {
             if (*p == '/' && n < PAD_PLAYERS - 1) n++;
+            if (*p == '@') {
+                char *next;
+                const int x = strtol(p + 1,&next,10);
+                if (*next == ',') { PADAim(x,strtol(next + 1,&next,10),false);p = next - 1;continue; }
+            }
             const char *letter = strchr(letters,*p);
             if (letter != NULL) held[n] |= 1 << (letter - letters);
             if ((letter = strchr(keypad,*p)) != NULL) keys[n] |= 1 << (letter - keypad);
@@ -107,6 +113,9 @@ static void _Mouse(void) {
     }
     if (HIDGetPointer(&x,&y)) { pointX = x;pointY = y; } else if (!isKnown) return;
     if (!PADIsGunUsed()) return;
+    static int aimedX,aimedY,aimedButtons;
+    if (pointX == aimedX && pointY == aimedY && buttons == aimedButtons) return;    // (A stick can point it too.)
+    aimedX = pointX;aimedY = pointY;aimedButtons = buttons;
     if (!VIDWhere(pointX,pointY,&column,&row)) column = row = -1;                   // (Off it : games that want that see no light.)
     PADAim(column,row,buttons != 0);
 }

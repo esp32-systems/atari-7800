@@ -25,7 +25,7 @@
 #define MCH_WIDTH       (320)                                                       // Pixels, and a 2600's are two of these
 #define MCH_MAX_SPEED   (16)
 
-enum { SYSTEM_2600,SYSTEM_7800,SYSTEMS };                                           // and SYSTEMS is as the cartridge says
+enum { SYSTEM_2600,SYSTEM_7800,SYSTEMS };                                           // (SYSTEMS : none)
 enum { REGION_NTSC,REGION_PAL,REGION_SECAM,REGIONS };                               // REGIONS : the same
 
 typedef struct {                                                                    // A row to be drawn
@@ -55,8 +55,6 @@ void MCHPoke(uint16_t address,uint8_t data);
 int MCHSystem(void);                                                                // What it is : SYSTEM_xxx
 int MCHRegion(void);                                                                // REGION_xxx
 const char *MCHName(void);                                                          // Both, in words
-void MCHSetSystem(int system);                                                      // What is wanted
-int MCHGetSystem(void);
 void MCHSetRegion(int region);
 int MCHGetRegion(void);
 void MCHSetStart(int on);                                                           // Start through the 7800's own ROM, if there is one
@@ -77,6 +75,7 @@ typedef struct {
 extern const MACHINE vcsMachine,proMachine;
 bool VCSInitialise(void);
 bool PROInitialise(void);
+bool PROHasGame(int region);                                                         // With no cartridge
 extern bool proHasROM;                                                              // It has its own ROM
 //      atari_cartridge.c
 typedef struct {

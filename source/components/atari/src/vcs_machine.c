@@ -111,14 +111,19 @@ static void KEEPINRAM(_Wait)(uint32_t address) {
 }
 
 /**
- * @brief      The light gun, which is a stick whose button is light. It sees it for a few lines, where it points.
+ * @brief      The light gun, which is a stick whose button is light. It sees it for a few lines, where it points, and a little late. (These are
+ *             what makes Shooting Arcade's squares be where the cross is.)
  */
+#define GUN_LATE        (21)
+#define GUN_WIDTH       (20)
+
 static bool _IsLit(uint32_t now) {
     int16_t x,y;
     PADCross(&x,&y);
     if (x < 0) return false;
-    const int row = lines - _FirstRow(),at = (int)(now - tia.lineAt) - TIA_BLANK;
-    return row >= y - 2 && row <= y + 2 && at >= x / 2 && at < x / 2 + 20;
+    int row = lines - _FirstRow(),at = (int)(now - tia.lineAt) - TIA_BLANK;
+    if (at < x / 2 + GUN_LATE + GUN_WIDTH - TIA_LINE) { at += TIA_LINE;row--; }
+    return row >= y - 6 && row <= y + 6 && at >= x / 2 + GUN_LATE && at < x / 2 + GUN_LATE + GUN_WIDTH;
 }
 
 static uint8_t KEEPINRAM(_ReadTIA)(int reg,uint32_t now) {

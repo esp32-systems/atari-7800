@@ -175,6 +175,15 @@ static bool _Read2600(CARTRIDGE *c,const char *name) {
     return true;
 }
 
+/**
+ * @brief      The games for a light gun are few, and old headers say that they are for paddles or sticks.
+ */
+static void _FindGun(CARTRIDGE *c,const char *name) {
+    static const char *const games[] = { "alien brigade","barnyard blaster","crossbow","meltdown","sentinel" };
+    if (_Has(name,"joystick")) return;
+    for (int i = 0;i < 5;i++) if (_Has(name,games[i])) { c->ports[0] = PORT_GUN;c->ports[1] = PORT_JOYSTICK; }
+}
+
 static bool _IsWanted(const char *name,uint32_t size) {
     static const char *const types[] = { ".a26",".a78",".bin",".rom",".sc" };
     const char *type = strrchr(name,'.');
@@ -223,6 +232,7 @@ bool CARInsertData(const char *name,const uint8_t *data,int size) {
     if (!ok) { free(copy);return false; }
     const bool isPAL = kept.isRegionKnown && kept.region == REGION_PAL && !_Has(name,"PAL60"); // Many headers say NTSC when it isn't : nobody filled that in.
     if (c.system == SYSTEM_7800 && kept.isRegionKnown && (!isHeader || isPAL)) c.region = kept.region;
+    if (c.system == SYSTEM_7800) _FindGun(&c,name);
     free(image);image = copy;
     cartridge = c;
     snprintf(where,sizeof(where),"%s",name);
