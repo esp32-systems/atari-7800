@@ -98,7 +98,7 @@ bool CARInsertData(const char *name,const uint8_t *data,int size);
 const char *CARWhere(void);                                                         // Its name, or ""
 const char *CARProblem(void);                                                       // Why it couldn't be
 const char *CARBoard(void);                                                         // What board it is
-uint8_t *CARReadROM(const char *const names[],int *size);                           // The first of these in /7800/system, or NULL
+uint8_t *CARReadROM(const char *const names[],int *size);                           // The first of these in /atari-7800/system, or NULL
 //      atari_run.c
 bool MCHUpdate(void);                                                               // Run a frame, if it is time for one
 void MCHSetSpeed(int times);                                                        // 0 is flat out

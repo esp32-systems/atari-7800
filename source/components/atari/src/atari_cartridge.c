@@ -32,7 +32,7 @@
 #define HEADER          (128)
 #define READ_SIZE       (65536)
 #define MOST_FILE       (4 * 1024 * 1024)
-#define ROMS            "/7800/system/"
+#define ROMS            "/atari-7800/system/"
 
 CARTRIDGE cartridge;
 uint8_t *cartRAM;
@@ -276,7 +276,7 @@ uint8_t *CARReadROM(const char *const names[],int *size) {
         uint8_t *data = STGIsAvailable() ? _ReadFile(name,&got) : NULL;
         #ifdef RUNTIME
         if (data == NULL) {
-            snprintf(name,sizeof(name),"%sroms/7800/%s",SYSProgramDirectory(),names[i]);
+            snprintf(name,sizeof(name),"%sroms/atari-7800/%s",SYSProgramDirectory(),names[i]);
             FILE *f = fopen(name,"rb");
             if (f != NULL) { data = malloc(0x10000);got = (data == NULL) ? 0 : (int32_t)fread(data,1,0x10000,f);fclose(f); }
         }

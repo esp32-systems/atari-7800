@@ -47,7 +47,7 @@
 #define BOX_HEIGHT      ((ROWS + 2) * CELL_HEIGHT)
 #define BOX_X           ((DSP_WIDTH - BOX_WIDTH) / 2)
 #define BOX_Y           ((DSP_HEIGHT - BOX_HEIGHT) / 2)
-#define ROMS            "/7800/system"                                          // Cartridges can be here as well
+#define ROMS            "/atari-7800/system"                                    // Cartridges can be here as well
 #define KEYS            (16)                                                        // In the queue, a power of 2
 
 #define COLOUR_BORDER   (0x404040)
@@ -247,7 +247,7 @@ static void _Browse(void) {
         char *slash = strrchr(directory,'/');
         slash[(slash == directory) ? 1 : 0] = '\0';
     } else {
-        static char *const places[] = { "/7800","/2600",ROMS };
+        static char *const places[] = { "/atari-7800",ROMS };
         strcpy(directory,"/");
         for (int i = 0;i < (int)(sizeof(places) / sizeof(places[0])) && directory[1] == '\0';i++) {
             if (_IsThere(places[i])) strcpy(directory,places[i]);
