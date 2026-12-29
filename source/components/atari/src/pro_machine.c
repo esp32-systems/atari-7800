@@ -154,7 +154,7 @@ static void KEEPINRAM(_Event)(void) { _LinesTo(c65.cycle);_NextStop();AUDAdvance
  * @brief      The top of memory is the console's own ROM, or the cartridge.
  */
 static void _MapROM(void) {
-    PBKReset();
+    PBKMap();
     if (!(inptctrl & INPT_CART) && rom != NULL)
         for (int p = 256 - romSize / 256;p < 256;p++) { proRead[p] = marRead[p] = rom + (p - (256 - romSize / 256)) * 256;proWrite[p] = NULL; }
 }
@@ -300,7 +300,7 @@ static void _Start(void) {
     marRead[0] = ram + 0x800;marRead[1] = ram + 0x900;                              // (MARIA sees RAM there.)
     if (MCHGetStart()) _ReadROM(MCHRegion()); else { free(rom);rom = NULL; }
     inptctrl = (rom != NULL) ? 0 : INPT_LOCK | INPT_MARIA | INPT_CART;
-    _MapROM();
+    PBKReset();_MapROM();
     c65.nmiAt = c65.irqAt = c65.cycle + C65_FAR;
     RIOReset(&riot,c65.cycle,CYCLE);
     MARReset();

@@ -45,27 +45,32 @@ static void KEEPINRAM(_Choose)(int bank) {
     else _Show(0x8000,BANK,fixed + selected * BANK);
 }
 
-void PBKReset(void) {
+void PBKReset(void) { selected = 0;noiseFrom[0] = noiseFrom[1] = c65.cycle; }
+
+/**
+ * @brief      What is where. The bank stays as it is : the console's own latch, which this is also for, isn't connected to the cartridge's. Ninja
+ *             Golf writes to it from a bank that it has chosen.
+ */
+void PBKMap(void) {
     const int board = cartridge.board;
     for (int p = 0x40;p < 256;p++) { proRead[p] = marRead[p] = NULL;proWrite[p] = NULL; }
     proChips = ((board & (PRO_POKEY_4000 | PRO_POKEY_450 | PRO_POKEY_800)) ? 1 : 0) | ((board & PRO_POKEY_440) ? 2 : 0);
-    noiseFrom[0] = noiseFrom[1] = c65.cycle;
     if (!cartridge.isIn || cartridge.system != SYSTEM_7800) return;
     setSize = (board & PRO_BANKSETS) ? cartridge.size / 2 : 0;
     const int size = (setSize != 0) ? setSize : cartridge.size;
-    fixed = 0;selected = 0;banks = size / BANK;
+    fixed = 0;banks = size / BANK;
     if (banks < 1) banks = 1;
     if (board & PRO_ACTIVISION) {
         const int last = size - 2 * BANK;                                           // Its last 32K
         _Show(0x4000,0x2000,last + 0x2000);_Show(0x6000,0x2000,last);
         _Show(0x8000,0x2000,last + 0x6000);_Show(0xE000,0x2000,last + 0x4000);
-        _Choose(0);
-    } else if (board & PRO_ABSOLUTE) { banks = 2;_Show(0x8000,2 * BANK,size - 2 * BANK);_Choose(0); }
+        _Choose(selected);
+    } else if (board & PRO_ABSOLUTE) { banks = 2;_Show(0x8000,2 * BANK,size - 2 * BANK);_Choose(selected); }
     else if (board & PRO_SUPERGAME) {
         if ((board & PRO_ROM_4000) || (size % (8 * BANK) == BANK && size > 8 * BANK)) { fixed = BANK;banks--;_Show(0x4000,BANK,0); }
         else if (size >= 2 * BANK) _Show(0x4000,BANK,size - 2 * BANK);              // (Whether the header says so or not)
         _Show(0xC000,BANK,size - BANK);
-        _Choose(0);
+        _Choose(selected);
     } else {
         const int start = (size >= 0xC000) ? 0x4000 : (0x10000 - size) & 0xFF00;
         _Show(start,0x10000 - start,(size >= 0xC000) ? size - 0xC000 : 0);

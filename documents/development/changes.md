@@ -1,5 +1,9 @@
 # Changes
 
+## Since version 1.2
+
+- **Ninja Golf runs with the console's own ROM.** It was a black screen, as when a game locked the console's latch its cartridge went back to its first bank.
+
 ## 28th December 2026 : version 1.2
 
 - **On the SD card, everything is in `/atari-7800`**, and not in `/7800` and `/2600` : games of both kinds, the settings, and the 7800's own ROM in `/atari-7800/system`. Move yours, or it won't find them.

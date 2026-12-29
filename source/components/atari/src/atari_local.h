@@ -63,7 +63,8 @@ enum {
 };
 extern const uint8_t *proRead[256];
 extern uint8_t *proWrite[256];
-void PBKReset(void);                                                                // Put the cartridge in the memory map
+void PBKReset(void);                                                                // Power on : its first bank
+void PBKMap(void);                                                                  // Put the cartridge in the memory map, with the bank it has
 void PBKWrite(uint32_t address,uint8_t d);                                          // 0x400 up, if it isn't memory
 int PBKRead(uint32_t address);                                                      // -1 : nothing answers
 void PBKLines(int n,char *buffer);
