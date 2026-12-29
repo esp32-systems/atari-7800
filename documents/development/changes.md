@@ -3,6 +3,7 @@
 ## Since version 1.2
 
 - **Ninja Golf runs with the console's own ROM.** It was a black screen, as when a game locked the console's latch its cartridge went back to its first bank.
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
 
 ## 28th December 2026 : version 1.2
 
