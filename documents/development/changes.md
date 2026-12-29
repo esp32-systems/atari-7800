@@ -1,14 +1,13 @@
 # Changes
 
-## Since version 1.2
+## 29th December 2026 : version 1.2
 
 - **Ninja Golf runs with the console's own ROM.** It was a black screen, as when a game locked the console's latch its cartridge went back to its first bank.
 - **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
-
-## 28th December 2026 : version 1.2
-
-- **On the SD card, everything is in `/atari-7800`**, and not in `/7800` and `/2600` : games of both kinds, the settings, and the 7800's own ROM in `/atari-7800/system`. Move yours, or it won't find them.
+- **On the SD card, everything is in `/atari-7800`**, and not in `/7800` and `/2600` : games of both kinds, the settings, and the 7800's own ROM in `/systems/roms/atari-7800`. Move yours, or it won't find them.
 - **The network code follows a page that has moved on the PC too**, as it does on the board. Nothing here opens pages yet.
+- **The lists of files show everything.** What can't be used here is grey, after the rest.
+- `.rom` and `.sc` files are in the menu's list too.
 
 ## 28th December 2026 : version 1.1
 

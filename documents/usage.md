@@ -27,7 +27,7 @@ It needs a C compiler, CMake and SDL3. `build/atari7800 --help` lists the option
 
 ## Starting a game
 
-A game is a `.a26`, `.a78` or `.bin` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/atari-7800`. The list starts where the last game was, or in `/7800`. For the other, go up with `../`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+A game is a `.a26`, `.a78`, `.bin`, `.rom` or `.sc` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/atari-7800`. The list starts where the last game was, or there. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter or a digit goes to the next name that starts with it. The game that was in is there again the next time.
 

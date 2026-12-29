@@ -32,7 +32,7 @@
 #define HEADER          (128)
 #define READ_SIZE       (65536)
 #define MOST_FILE       (4 * 1024 * 1024)
-#define ROMS            "/atari-7800/system/"
+#define ROMS            STG_ROMS "atari-7800/"
 
 CARTRIDGE cartridge;
 uint8_t *cartRAM;
