@@ -18,7 +18,7 @@ test: build/harness
 
 build/harness: harness.c ../src/c65_state.c ../include/c65_execute.h ../include/cpu6502.h
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../../common/include -o $@ harness.c ../src/c65_state.c
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../../../shared/systems/common/include -o $@ harness.c ../src/c65_state.c
 
 clean:
 	rm -rf build
