@@ -30,7 +30,7 @@ static const struct { char *directory,*file; } places[CONSOLES] = {
     #ifdef RUNTIME
     { "/","/atari7800.cfg" },{ "/","/atari2600.cfg" }
     #else
-    { "/atari-7800","/atari-7800/atari7800.cfg" },{ "/atari-7800","/atari-7800/atari2600.cfg" } // The rest of the card is for other things.
+    { "/software/atari-7800","/software/atari-7800/atari7800.cfg" },{ "/software/atari-7800","/software/atari-7800/atari2600.cfg" } // The rest of the card is for other things.
     #endif
 };
 #define FILE_SIZE       (2048)                                                      // The most that is read

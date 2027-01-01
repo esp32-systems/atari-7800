@@ -260,7 +260,7 @@ static void _Browse(void) {
         char *slash = strrchr(directory,'/');
         slash[(slash == directory) ? 1 : 0] = '\0';
     } else {
-        static char *const places[] = { "/atari-7800",ROMS };
+        static char *const places[] = { "/software/atari-7800",ROMS };
         strcpy(directory,"/");
         for (int i = 0;i < (int)(sizeof(places) / sizeof(places[0])) && directory[1] == '\0';i++) {
             if (_IsThere(places[i])) strcpy(directory,places[i]);
